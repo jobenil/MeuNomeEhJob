@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jobenil Júnior">
+<meta name="dcterms.date" content="2026-12-19">
+<meta name="description" content="Recência, Frequência e Valor Monetário explicados com dois anos de pedidos simulados de uma loja de cafés: calcule os escores com o pacote {rfm} 0.5.1, dê nome aos segmentos, descubra onde está o dinheiro e planeje a campanha de Natal.">
+
+<title>Quem São Seus Melhores Clientes? Análise RFM no R em 15 Minutos – Posts</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-a5a41e6a67f4ce0b8799e496220e48a6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="Quem São Seus Melhores Clientes? Análise RFM no R em 15 Minutos – Posts">
+<meta property="og:description" content="Recência, Frequência e Valor Monetário explicados com dois anos de pedidos simulados de uma loja de cafés: calcule os escores com o pacote {rfm} 0.5.1, dê nome aos segmentos, descubra onde está o dinheiro e planeje a campanha de Natal.">
+<meta property="og:image" content="https://jobenil.github.io/MeuNomeEhJob/posts/analise_rfm_recencia_frequencia_valor/images/analise_rfm_capa.png">
+<meta property="og:site_name" content="Posts">
+<meta property="og:image:height" content="990">
+<meta property="og:image:width" content="1760">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../images/meunomeejog_logo.png" alt="" class="navbar-logo light-content">
+    <img src="../../images/meunomeejog_logo.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Posts</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">Educação</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://wa.me/5562992138972"> <i class="bi bi-whatsapp" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/jobeniljunior/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Quem São Seus Melhores Clientes? Análise RFM no R em 15 Minutos</h1>
+                  <div>
+        <div class="description">
+          Recência, Frequência e Valor Monetário explicados com dois anos de pedidos simulados de uma loja de cafés: calcule os escores com o pacote {rfm} 0.5.1, dê nome aos segmentos, descubra onde está o dinheiro e planeje a campanha de Natal.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">r-code</div>
+                <div class="quarto-category">rfm</div>
+                <div class="quarto-category">segmentação de clientes</div>
+                <div class="quarto-category">recência</div>
+                <div class="quarto-category">frequência</div>
+                <div class="quarto-category">valor monetário</div>
+                <div class="quarto-category">crm</div>
+                <div class="quarto-category">varejo</div>
+                <div class="quarto-category">marketing analytics</div>
+                <div class="quarto-category">alfabetização de dados</div>
+                <div class="quarto-category">data literacy</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Jobenil Júnior </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 19, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content">
+
+
+
+
+
+<p>Dezembro chegou e a dona da <strong>Café do Cerrado</strong>, uma pequena loja virtual de cafés especiais aqui de Goiás, me mandou uma mensagem: <em>“Professor, tenho R$ 5 mil para a campanha de Natal. Mando um cupom para os mil clientes da base ou concentro o dinheiro em quem realmente importa? E, se for concentrar, <strong>quem são essas pessoas?</strong>”</em></p>
+<p>Antes de responder, devolvi uma pergunta para ela (e faço a mesma para você):</p>
+<blockquote class="blockquote">
+<p><strong>Se você só pudesse fazer três perguntas sobre cada cliente, quais seriam?</strong></p>
+</blockquote>
+<p>Pense um pouco. Eu aposto que as suas três perguntas se parecem com estas: <em>Quando foi a última vez que ele comprou? Quantas vezes ele já comprou? Quanto ele já gastou?</em> Pronto: você acabou de reinventar a <strong>Análise RFM</strong>, uma das ferramentas mais antigas, mais simples e mais lucrativas do marketing. Ela nasceu no marketing direto, na época em que as empresas mandavam catálogos de papel pelo correio e precisavam decidir para quem valia a pena pagar o selo.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/analise_rfm_capa.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<blockquote class="blockquote">
+<p><strong>Inspiração:</strong> este post nasceu da leitura do artigo <a href="https://blog.rsquaredacademy.com/posts/rfm-0-5-1/"><em>rfm 0.5.1</em></a>, de <strong>Aravind Hebbali</strong>, autor e mantenedor do pacote <code>{rfm}</code>, publicado no <em>Rsquared Academy Blog</em> e republicado no <a href="https://www.r-bloggers.com/2026/11/rfm-0-5-1/">R-bloggers</a>. Recomendo a leitura do original, junto com a <a href="https://rfm.rsquaredacademy.com/">documentação do pacote</a> e a <a href="https://cran.r-project.org/package=rfm">página no CRAN</a>. Aqui eu adaptei as ideias para o nosso contexto, com dados simulados de uma loja brasileira e muita conversa sobre o que fazer com os resultados.</p>
+</blockquote>
+<p>Nos últimos posts, nós já fizemos três perguntas diferentes à mesma base de clientes: <em>“quem se parece com quem?”</em> no <a href="../../posts/kmeans_segmentacao_de_mercado/index.html">post sobre K-Means</a>, <em>“o que se compra junto?”</em> no <a href="../../posts/analise_cesta_de_compras_apriori/index.html">post sobre cesta de compras</a> e <em>“quem vai cancelar?”</em> no <a href="../../posts/regressao_logistica_previsao_de_churn/index.html">post sobre churn</a>. Hoje a pergunta é a mais básica de todas: <strong>“quem são os meus melhores clientes, e quem eu estou perdendo?”</strong></p>
+<section id="imagine-assim" class="level2">
+<h2 class="anchored" data-anchor-id="imagine-assim">🧸 Imagine assim:</h2>
+<p>Pense no padeiro do seu bairro. Ele não tem planilha nenhuma, mas sabe de cabeça que a Dona Maria vem <strong>todo dia</strong> às sete da manhã, que o Seu João <strong>sumiu</strong> há um mês (será que se mudou?) e que a família da esquina compra <strong>pouco</strong>, mas quando compra é a encomenda <strong>grande</strong> do aniversário.</p>
+<p>Sem perceber, o padeiro está avaliando cada cliente em três dimensões. A Análise RFM é exatamente a memória do padeiro, só que escrita em números, para uma loja que tem milhares de clientes e nenhum padeiro capaz de lembrar de todos.</p>
+</section>
+<section id="r-f-e-m-as-três-letras" class="level2">
+<h2 class="anchored" data-anchor-id="r-f-e-m-as-três-letras">🔤 R, F e M: as três letras</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Letra</th>
+<th>Pergunta</th>
+<th>Coluna no pacote <code>{rfm}</code></th>
+<th>Melhor quando…</th>
+<th>Por que importa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>R</strong>ecência</td>
+<td>Há quanto tempo comprou pela última vez?</td>
+<td><code>recency_days</code></td>
+<td><strong>menor</strong></td>
+<td>Quem comprou há pouco tem mais chance de voltar</td>
+</tr>
+<tr class="even">
+<td><strong>F</strong>requência</td>
+<td>Quantas vezes comprou?</td>
+<td><code>transaction_count</code></td>
+<td>maior</td>
+<td>Mede hábito e relacionamento</td>
+</tr>
+<tr class="odd">
+<td><strong>M</strong>onetário</td>
+<td>Quanto gastou no total?</td>
+<td><code>amount</code></td>
+<td>maior</td>
+<td>Mede o valor financeiro do cliente</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>Repare no detalhe que confunde muita gente: na Recência, número pequeno é bom.</strong> Um cliente que comprou há 3 dias está “quente”; um que comprou há 300 dias está esfriando. Por isso, a nota máxima de recência vai para quem tem <em>menos</em> dias desde a última compra.</p>
+</blockquote>
+</section>
+<section id="do-número-à-nota-escores-de-1-a-5" class="level2">
+<h2 class="anchored" data-anchor-id="do-número-à-nota-escores-de-1-a-5">🎲 Do número à nota: escores de 1 a 5</h2>
+<p>Recência em dias, frequência em pedidos e valor em reais estão em escalas completamente diferentes. Como comparar? A solução do RFM é elegante: <strong>transformar cada métrica em uma nota de 1 a 5</strong>.</p>
+<p>A receita é cortar os clientes em <strong>quintis</strong>, isto é, cinco faixas com aproximadamente 20% dos clientes cada. Os 20% que mais gastaram recebem M = 5, os 20% seguintes recebem M = 4, e assim por diante. O mesmo vale para F e, com o sinal invertido, para R.</p>
+<p>No final, cada cliente ganha um “código” de três dígitos. Um cliente <strong>555</strong> comprou há pouco, compra muito e gasta muito: é o sonho de qualquer loja. Um cliente <strong>151</strong> sumiu, mas comprava com frequência… e gastava pouco. São 5 × 5 × 5 = <strong>125 combinações possíveis</strong>, que depois vamos agrupar em segmentos com nomes que um gerente entende.</p>
+<p>Se você leu o post <a href="../../posts/afinal_como_se_calcula_os_quartis/index.html"><em>Afinal, como se calcula os quartis?</em></a>, já sabe que existe mais de um jeito de cortar uma variável em faixas. Guarde essa informação, porque ela vai voltar quando falarmos da versão 0.5.1 do pacote.</p>
+</section>
+<section id="exemplo-prático-a-café-do-cerrado" class="level2">
+<h2 class="anchored" data-anchor-id="exemplo-prático-a-café-do-cerrado">🛒 Exemplo prático: a Café do Cerrado</h2>
+<p>Vamos simular <strong>dois anos de pedidos</strong> (de dezembro de 2024 a novembro de 2026) de 1.000 clientes. Para que a análise tenha algo a descobrir, eu escondi nos dados seis perfis de cliente. O RFM <strong>não vai ver</strong> essa coluna; no final, vamos conferir se ele conseguiu “adivinhar” quem é quem.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Perfil escondido</th>
+<th style="text-align: center;">Proporção</th>
+<th>Comportamento simulado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Assinante fiel</td>
+<td style="text-align: center;">10%</td>
+<td>Compra cerca de uma vez por mês, ticket alto, continua ativo</td>
+</tr>
+<tr class="even">
+<td>Regular</td>
+<td style="text-align: center;">24%</td>
+<td>Compra a cada dois meses, ticket médio</td>
+</tr>
+<tr class="odd">
+<td>Novato</td>
+<td style="text-align: center;">12%</td>
+<td>Fez a primeira compra nos últimos três meses</td>
+</tr>
+<tr class="even">
+<td>Presenteador</td>
+<td style="text-align: center;">10%</td>
+<td>Comprou um kit caro no Natal passado e só</td>
+</tr>
+<tr class="odd">
+<td>Sumido</td>
+<td style="text-align: center;">14%</td>
+<td>Comprava bem, com frequência, e parou há 8 a 14 meses</td>
+</tr>
+<tr class="even">
+<td>Ocasional</td>
+<td style="text-align: center;">30%</td>
+<td>Compra de vez em quando, ticket baixo</td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rfm)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(purrr)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">packageVersion</span>(<span class="st">"rfm"</span>)   <span class="co"># este post foi escrito com a versão 0.5.1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] '0.5.1'</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>data_analise <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2026-12-01"</span>)   <span class="co"># a "foto" da base é tirada neste dia</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>inicio       <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2024-12-01"</span>)   <span class="co"># começo do histórico de pedidos</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Perfis escondidos (o RFM NÃO conhece esta tabela)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>perfis <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>perfil,          <span class="sc">~</span>prop, <span class="sc">~</span>ticket, <span class="sc">~</span>intervalo, <span class="sc">~</span>ini_min, <span class="sc">~</span>ini_max, <span class="sc">~</span>fim_min, <span class="sc">~</span>fim_max,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Assinante fiel"</span>,  <span class="fl">0.10</span>,     <span class="dv">190</span>,         <span class="dv">30</span>,        <span class="dv">0</span>,      <span class="dv">200</span>,        <span class="dv">0</span>,       <span class="dv">20</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Regular"</span>,         <span class="fl">0.24</span>,     <span class="dv">120</span>,         <span class="dv">60</span>,        <span class="dv">0</span>,      <span class="dv">400</span>,        <span class="dv">0</span>,       <span class="dv">90</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Novato"</span>,          <span class="fl">0.12</span>,      <span class="dv">95</span>,         <span class="dv">25</span>,      <span class="dv">640</span>,      <span class="dv">725</span>,        <span class="dv">0</span>,        <span class="dv">0</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Presenteador"</span>,    <span class="fl">0.10</span>,     <span class="dv">280</span>,        <span class="dv">365</span>,      <span class="dv">370</span>,      <span class="dv">385</span>,      <span class="dv">330</span>,      <span class="dv">345</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Sumido"</span>,          <span class="fl">0.14</span>,     <span class="dv">170</span>,         <span class="dv">40</span>,        <span class="dv">0</span>,      <span class="dv">200</span>,      <span class="dv">240</span>,      <span class="dv">420</span>,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Ocasional"</span>,       <span class="fl">0.30</span>,      <span class="dv">70</span>,        <span class="dv">150</span>,        <span class="dv">0</span>,      <span class="dv">700</span>,        <span class="dv">0</span>,      <span class="dv">500</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>clientes <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">customer_id =</span> <span class="fu">sprintf</span>(<span class="st">"C%04d"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">1000</span>),</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">perfil      =</span> <span class="fu">sample</span>(perfis<span class="sc">$</span>perfil, <span class="dv">1000</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> perfis<span class="sc">$</span>prop)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(perfis, <span class="at">by =</span> <span class="st">"perfil"</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Gera os pedidos de um cliente: começa em "ini", para em "fim",</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="co"># com intervalos aleatórios entre compras e valores log-normais</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>gera_pedidos <span class="ot">&lt;-</span> <span class="cf">function</span>(id, ticket, intervalo, ini_min, ini_max, fim_min, fim_max) {</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  total <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(data_analise <span class="sc">-</span> inicio)</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  ini   <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">1</span>, ini_min, ini_max)</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  fim   <span class="ot">&lt;-</span> <span class="fu">max</span>(ini, total <span class="sc">-</span> <span class="fu">runif</span>(<span class="dv">1</span>, fim_min, fim_max))</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  dias  <span class="ot">&lt;-</span> ini</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>  <span class="cf">repeat</span> {</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    proximo <span class="ot">&lt;-</span> <span class="fu">tail</span>(dias, <span class="dv">1</span>) <span class="sc">+</span> <span class="fu">rexp</span>(<span class="dv">1</span>, <span class="at">rate =</span> <span class="dv">1</span> <span class="sc">/</span> intervalo)</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (proximo <span class="sc">&gt;</span> fim) <span class="cf">break</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    dias <span class="ot">&lt;-</span> <span class="fu">c</span>(dias, proximo)</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">customer_id =</span> id,</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>         <span class="at">order_date  =</span> inicio <span class="sc">+</span> <span class="fu">floor</span>(dias),</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>         <span class="at">revenue     =</span> <span class="fu">round</span>(<span class="fu">rlnorm</span>(<span class="fu">length</span>(dias), <span class="fu">log</span>(ticket), <span class="fl">0.35</span>)))</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>pedidos <span class="ot">&lt;-</span> clientes <span class="sc">|&gt;</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="at">id =</span> customer_id, ticket, intervalo, ini_min, ini_max, fim_min, fim_max) <span class="sc">|&gt;</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pmap_dfr</span>(gera_pedidos)</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>pedidos</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6,429 × 3
+   customer_id order_date revenue
+   &lt;chr&gt;       &lt;date&gt;       &lt;dbl&gt;
+ 1 C0001       2026-11-15     151
+ 2 C0001       2026-11-19      93
+ 3 C0001       2026-11-25      88
+ 4 C0002       2025-03-21     138
+ 5 C0002       2025-04-19     153
+ 6 C0002       2025-05-02     271
+ 7 C0002       2025-05-03     111
+ 8 C0002       2025-05-26     104
+ 9 C0002       2025-06-21     213
+10 C0002       2025-08-26     147
+# ℹ 6,419 more rows</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summarise</span>(pedidos,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>          <span class="at">clientes =</span> <span class="fu">n_distinct</span>(customer_id), <span class="at">pedidos =</span> <span class="fu">n</span>(),</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">primeiro =</span> <span class="fu">min</span>(order_date), <span class="at">ultimo =</span> <span class="fu">max</span>(order_date),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">receita  =</span> <span class="fu">sum</span>(revenue))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 5
+  clientes pedidos primeiro   ultimo     receita
+     &lt;int&gt;   &lt;int&gt; &lt;date&gt;     &lt;date&gt;       &lt;dbl&gt;
+1     1000    6429 2024-12-01 2026-11-30 1014888</code></pre>
+</div>
+</div>
+<p>Repare no formato: <strong>uma linha por pedido</strong>, com apenas três colunas: quem comprou (<code>customer_id</code>), quando (<code>order_date</code>) e quanto (<code>revenue</code>). É exatamente o que qualquer sistema de vendas, ERP ou planilha de loja virtual consegue exportar. São 6.429 pedidos e pouco mais de R$ 1 milhão em receita em dois anos.</p>
+</section>
+<section id="calculando-o-rfm-com-uma-linha-de-código" class="level2">
+<h2 class="anchored" data-anchor-id="calculando-o-rfm-com-uma-linha-de-código">⚙️ Calculando o RFM com uma linha de código</h2>
+<p>A função <code>rfm_table_order()</code> faz todo o trabalho pesado: agrupa os pedidos por cliente, calcula as três métricas e atribui as notas.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>rfm_resultado <span class="ot">&lt;-</span> <span class="fu">rfm_table_order</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data          =</span> pedidos,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">customer_id   =</span> customer_id,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">order_date    =</span> order_date,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">revenue       =</span> revenue,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">analysis_date =</span> data_analise</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>rfm_resultado<span class="sc">$</span>rfm</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1,000 × 8
+   customer_id recency_days transaction_count amount recency_score
+   &lt;chr&gt;              &lt;dbl&gt;             &lt;int&gt;  &lt;dbl&gt;         &lt;int&gt;
+ 1 C0001                  6                 3    332             5
+ 2 C0002                455                 8   1258             1
+ 3 C0003                219                 3    189             3
+ 4 C0004                130                 2    215             3
+ 5 C0005                325                18   3224             2
+ 6 C0006                351                 2    152             2
+ 7 C0007                 88                11   1696             4
+ 8 C0008                355                 1    298             2
+ 9 C0009                468                 3    189             1
+10 C0010                284                10   1849             2
+# ℹ 990 more rows
+# ℹ 3 more variables: frequency_score &lt;int&gt;, monetary_score &lt;int&gt;,
+#   rfm_score &lt;dbl&gt;</code></pre>
+</div>
+</div>
+<p>Agora temos <strong>uma linha por cliente</strong>. Vamos ler o cliente <code>C0001</code>: comprou pela última vez há 6 dias (<code>recency_days</code>), fez 3 pedidos (<code>transaction_count</code>) e gastou R$ 332 (<code>amount</code>). As notas dele são R = 5, F = 2 e M = 3, e o código RFM é <strong>523</strong>: um cliente “quente”, que acabou de chegar e ainda está construindo o relacionamento. Já o <code>C0005</code> (código <strong>255</strong>) é o oposto: fez 18 pedidos e gastou mais de R$ 3 mil, mas não aparece há 325 dias. <strong>Esse é um cliente que a loja não pode perder.</strong></p>
+<p>O argumento <code>analysis_date</code> merece um comentário: ele é a data em que você “tira a foto” da base. A recência é sempre contada até essa data. Rodar a mesma análise com a foto tirada em outro dia muda as notas.</p>
+<p>E onde estão os cortes de cada faixa? O pacote guarda tudo em <code>threshold</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>rfm_resultado<span class="sc">$</span>threshold</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  recency_lower recency_upper frequency_lower frequency_upper monetary_lower
+1             1            38               1               1           29.0
+2            38           115               1               3          144.8
+3           115           259               3               6          267.2
+4           259           355               6              11          724.8
+5           355           702              11              33         1553.2
+  monetary_upper
+1          144.8
+2          267.2
+3          724.8
+4         1553.2
+5         6487.0</code></pre>
+</div>
+</div>
+<p>Leia linha a linha. Na recência, quem comprou há até 38 dias está na faixa 1 da tabela (que corresponde à <strong>nota 5</strong>, lembre-se da inversão) e quem não compra há mais de 355 dias está na última faixa (<strong>nota 1</strong>). No valor monetário, a nota 5 vai para quem gastou mais de R$ 1.553 em dois anos.</p>
+<p>Agora um detalhe curioso na frequência: as duas primeiras faixas começam em 1. Isso acontece porque <strong>266 clientes fizeram exatamente um pedido</strong>, e não há como dividir 266 pessoas empatadas entre duas faixas diferentes. Por isso a nota F = 1 ficou com 266 clientes, e não com 200. Empates são comuns na frequência, porque ela é uma contagem pequena.</p>
+</section>
+<section id="olhando-o-mapa" class="level2">
+<h2 class="anchored" data-anchor-id="olhando-o-mapa">🗺️ Olhando o mapa</h2>
+<p>O pacote traz uma coleção de gráficos prontos. O mais útil, na minha opinião, é o <strong>mapa de calor</strong>, que cruza frequência e recência e pinta cada célula com o valor monetário médio:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rfm_plot_heatmap</span>(rfm_resultado,</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">plot_title   =</span> <span class="st">"Valor médio por combinação de Recência e Frequência"</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">xaxis_label  =</span> <span class="st">"Frequência (nota)"</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                 <span class="at">yaxis_label  =</span> <span class="st">"Recência (nota)"</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>                 <span class="at">legend_title =</span> <span class="st">"Valor médio (R$)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>A leitura é imediata: <strong>quanto mais frequente, mais o cliente gasta</strong>. Em qualquer linha, a coluna de frequência 5 é sempre a mais escura, e o canto superior direito (compra muito <em>e</em> comprou há pouco) é onde está o ouro da loja. Mas repare na parte de baixo: as linhas de recência 1 e 2 (clientes que não compram há muito tempo) também têm células bem azuis nas frequências 4 e 5. São clientes valiosos que <strong>pararam de comprar</strong>. Guarde essa observação.</p>
+<p>Outro gráfico útil é a distribuição do número de pedidos por cliente:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rfm_plot_order_dist</span>(rfm_resultado,</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">plot_title   =</span> <span class="st">"Quantos pedidos cada cliente fez?"</span>,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">xaxis_label  =</span> <span class="st">"Número de pedidos"</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>                    <span class="at">yaxis_label  =</span> <span class="st">"Clientes"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>É o retrato típico do varejo: muita gente compra uma ou duas vezes, e uma “cauda longa” de poucos clientes faz dezenas de pedidos. E se você quiser ver cada métrica separadamente, use <code>rfm_plot_histogram()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rfm_plot_histogram</span>(rfm_resultado, <span class="at">metric =</span> <span class="st">"recency"</span>,</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">plot_title  =</span> <span class="st">"Dias desde a última compra"</span>,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">xaxis_label =</span> <span class="st">"Recência (dias)"</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">yaxis_label =</span> <span class="st">"Clientes"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>O histograma mostra dois “morros”: um grupo grande que comprou recentemente e outro, menor, que não compra há quase um ano. Esse segundo morro tem nome e sobrenome nos nossos dados: são os presenteadores do Natal passado e os sumidos.</p>
+<blockquote class="blockquote">
+<p><strong>Dica:</strong> o pacote também tem <code>rfm_plot_bar_chart()</code> (todas as combinações de notas de uma vez) e, para quem gosta de gráficos interativos, o argumento <code>interactive = TRUE</code> em vários gráficos, que exige o pacote <code>plotly</code>.</p>
+</blockquote>
+</section>
+<section id="dando-nome-aos-bois-os-segmentos" class="level2">
+<h2 class="anchored" data-anchor-id="dando-nome-aos-bois-os-segmentos">🏷️ Dando nome aos bois: os segmentos</h2>
+<p>Código 523, código 255… Nenhum gerente quer ouvir números. Ele quer ouvir <strong>“Campeões”</strong> e <strong>“Em Risco”</strong>. O passo seguinte é traduzir as 125 combinações em segmentos com nome e, principalmente, com uma <strong>ação de marketing</strong> associada.</p>
+<p>A documentação do pacote sugere dez segmentos. Eu traduzi os nomes e acrescentei uma coluna com o que fazer com cada um:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Segmento</th>
+<th>Original (inglês)</th>
+<th style="text-align: center;">R</th>
+<th style="text-align: center;">F</th>
+<th style="text-align: center;">M</th>
+<th>O que fazer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Campeões</td>
+<td>Champions</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">5</td>
+<td>Recompensar, pedir indicação, dar acesso antecipado a lançamentos</td>
+</tr>
+<tr class="even">
+<td>Potenciais Fiéis</td>
+<td>Potential Loyalist</td>
+<td style="text-align: center;">3–5</td>
+<td style="text-align: center;">3–5</td>
+<td style="text-align: center;">2–5</td>
+<td>Convidar para o programa de fidelidade</td>
+</tr>
+<tr class="odd">
+<td>Clientes Fiéis</td>
+<td>Loyal Customers</td>
+<td style="text-align: center;">2–4</td>
+<td style="text-align: center;">2–4</td>
+<td style="text-align: center;">2–4</td>
+<td>Oferecer produtos de maior valor, pedir avaliações</td>
+</tr>
+<tr class="even">
+<td>Promissores</td>
+<td>Promising</td>
+<td style="text-align: center;">3–4</td>
+<td style="text-align: center;">1–3</td>
+<td style="text-align: center;">3–5</td>
+<td>Criar o hábito (por exemplo, uma assinatura mensal)</td>
+</tr>
+<tr class="odd">
+<td>Novos Clientes</td>
+<td>New Customers</td>
+<td style="text-align: center;">4–5</td>
+<td style="text-align: center;">1–3</td>
+<td style="text-align: center;">1–5</td>
+<td>Boas-vindas caprichadas, ensinar a usar o produto</td>
+</tr>
+<tr class="even">
+<td>Não Podemos Perdê-los</td>
+<td>Can’t Lose Them</td>
+<td style="text-align: center;">1–2</td>
+<td style="text-align: center;">3–4</td>
+<td style="text-align: center;">4–5</td>
+<td>Contato pessoal e uma oferta forte de retorno</td>
+</tr>
+<tr class="odd">
+<td>Em Risco</td>
+<td>At Risk</td>
+<td style="text-align: center;">1–2</td>
+<td style="text-align: center;">2–5</td>
+<td style="text-align: center;">4–5</td>
+<td>Reativação personalizada</td>
+</tr>
+<tr class="even">
+<td>Precisam de Atenção</td>
+<td>Need Attention</td>
+<td style="text-align: center;">1–3</td>
+<td style="text-align: center;">3–5</td>
+<td style="text-align: center;">3–5</td>
+<td>Oferta por tempo limitado</td>
+</tr>
+<tr class="odd">
+<td>Quase Dormindo</td>
+<td>About To Sleep</td>
+<td style="text-align: center;">2–3</td>
+<td style="text-align: center;">1–3</td>
+<td style="text-align: center;">1–4</td>
+<td>Lembrete, conteúdo, novidades</td>
+</tr>
+<tr class="even">
+<td>Perdidos</td>
+<td>Lost</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1–5</td>
+<td style="text-align: center;">1–5</td>
+<td>Gastar pouco; no máximo, uma pesquisa de saída</td>
+</tr>
+</tbody>
+</table>
+<p>No R, cada coluna da tabela vira um vetor, na mesma ordem dos nomes:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>nomes_segmentos <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Campeões"</span>, <span class="st">"Potenciais Fiéis"</span>, <span class="st">"Clientes Fiéis"</span>, <span class="st">"Promissores"</span>,</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"Novos Clientes"</span>, <span class="st">"Não Podemos Perdê-los"</span>, <span class="st">"Em Risco"</span>,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"Precisam de Atenção"</span>, <span class="st">"Quase Dormindo"</span>, <span class="st">"Perdidos"</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>recency_lower   <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>recency_upper   <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">1</span>)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>frequency_lower <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>frequency_upper <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">5</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>monetary_lower  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>monetary_upper  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">5</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>segmentos <span class="ot">&lt;-</span> <span class="fu">rfm_segment</span>(rfm_resultado, nomes_segmentos,</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>                         recency_lower, recency_upper,</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>                         frequency_lower, frequency_upper,</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>                         monetary_lower, monetary_upper)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>resumo <span class="ot">&lt;-</span> <span class="fu">rfm_segment_summary</span>(segmentos) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(revenue))</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>resumo</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 9 × 5
+  segment               customers orders revenue   aov
+  &lt;chr&gt;                     &lt;int&gt;  &lt;int&gt;   &lt;dbl&gt; &lt;dbl&gt;
+1 Potenciais Fiéis            305   3059  447514 146. 
+2 Campeões                     68   1432  284216 198. 
+3 Não Podemos Perdê-los        65    526   97505 185. 
+4 Clientes Fiéis              122    442   53104 120. 
+5 Em Risco                     20    290   51214 177. 
+6 Quase Dormindo              154    170   27999 165. 
+7 Perdidos                    125    227   24155 106. 
+8 Novos Clientes              124    210   19824  94.4
+9 Precisam de Atenção          17     73    9357 128. </code></pre>
+</div>
+</div>
+<p>A função <code>rfm_segment_summary()</code> devolve, para cada segmento, o número de clientes (<code>customers</code>), de pedidos (<code>orders</code>), a receita total (<code>revenue</code>) e o ticket médio por pedido (<code>aov</code>, do inglês <em>average order value</em>).</p>
+<p>Você notou que um segmento <strong>sumiu</strong>? Os <strong>Promissores</strong> não aparecem na tabela. Será que não existe nenhum cliente com aquele perfil? Existe, sim. O motivo é outro, e é uma das lições mais importantes do post.</p>
+</section>
+<section id="a-ordem-das-regras-é-uma-decisão-de-negócio" class="level2">
+<h2 class="anchored" data-anchor-id="a-ordem-das-regras-é-uma-decisão-de-negócio">⚠️ A ordem das regras é uma decisão de negócio</h2>
+<p>Olhe de novo a tabela de segmentos: as regras <strong>se sobrepõem</strong>. Um cliente com notas R = 4, F = 3 e M = 4 se encaixa tanto em “Potenciais Fiéis” quanto em “Promissores”. O <code>{rfm}</code> resolve o conflito de um jeito simples: <strong>a primeira regra que servir vence</strong>. Como “Potenciais Fiéis” vem antes na lista, ele “rouba” esses clientes. E quem não se encaixa em regra nenhuma vai para um segmento chamado <code>Others</code>.</p>
+<p>Vamos fazer um experimento: colocar “Promissores” em primeiro lugar e ver o que muda.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>ordem_nova <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">5</span><span class="sc">:</span><span class="dv">10</span>)   <span class="co"># Promissores primeiro, o resto na mesma ordem</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>segmentos_b <span class="ot">&lt;-</span> <span class="fu">rfm_segment</span>(rfm_resultado, nomes_segmentos[ordem_nova],</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>                           recency_lower[ordem_nova],   recency_upper[ordem_nova],</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>                           frequency_lower[ordem_nova], frequency_upper[ordem_nova],</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>                           monetary_lower[ordem_nova],  monetary_upper[ordem_nova])</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="fu">full_join</span>(<span class="fu">count</span>(segmentos,   segment, <span class="at">name =</span> <span class="st">"ordem_original"</span>),</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">count</span>(segmentos_b, segment, <span class="at">name =</span> <span class="st">"promissores_primeiro"</span>),</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>          <span class="at">by =</span> <span class="st">"segment"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 10 × 3
+   segment               ordem_original promissores_primeiro
+   &lt;chr&gt;                          &lt;int&gt;                &lt;int&gt;
+ 1 Campeões                          68                   68
+ 2 Clientes Fiéis                   122                  114
+ 3 Em Risco                          20                   20
+ 4 Novos Clientes                   124                  124
+ 5 Não Podemos Perdê-los             65                   65
+ 6 Perdidos                         125                  125
+ 7 Potenciais Fiéis                 305                  253
+ 8 Precisam de Atenção               17                   17
+ 9 Quase Dormindo                   154                  154
+10 Promissores                       NA                   60</code></pre>
+</div>
+</div>
+<p>Mesmos dados, mesmas regras, <strong>só a ordem mudou</strong>, e 60 clientes trocaram de segmento: 52 saíram de “Potenciais Fiéis” e 8 de “Clientes Fiéis” para formar os “Promissores”.</p>
+<blockquote class="blockquote">
+<p><strong>A ordem dos segmentos no vetor não é um detalhe técnico: é uma decisão de negócio.</strong> Coloque primeiro os segmentos que você mais precisa identificar com precisão.</p>
+</blockquote>
+</section>
+<section id="o-rfm-acertou-os-perfis-escondidos" class="level2">
+<h2 class="anchored" data-anchor-id="o-rfm-acertou-os-perfis-escondidos">🔎 O RFM acertou os perfis escondidos?</h2>
+<p>Agora vem a parte divertida. Nós sabemos o perfil verdadeiro de cada cliente, porque fomos nós que simulamos. Vamos cruzar com os segmentos que o RFM encontrou:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>segmentos <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(clientes, customer_id, perfil), <span class="at">by =</span> <span class="st">"customer_id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(perfil, segment) <span class="sc">|&gt;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> perfil, <span class="at">values_from =</span> n, <span class="at">values_fill =</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 9 × 7
+  segment          `Assinante fiel` Novato Ocasional Presenteador Regular Sumido
+  &lt;chr&gt;                       &lt;int&gt;  &lt;int&gt;     &lt;int&gt;        &lt;int&gt;   &lt;int&gt;  &lt;int&gt;
+1 Campeões                       61      0         0            0       7      0
+2 Potenciais Fiéis               36     37        21            0     203      8
+3 Clientes Fiéis                  0      9        71            2      18     22
+4 Novos Clientes                  0     87        37            0       0      0
+5 Perdidos                        0      0        90           24       0     11
+6 Precisam de Ate…                0      0         6            0       0     11
+7 Quase Dormindo                  0      0        83           71       0      0
+8 Em Risco                        0      0         0            0       0     20
+9 Não Podemos Per…                0      0         0            0       0     65</code></pre>
+</div>
+</div>
+<p>Vamos interpretar:</p>
+<ul>
+<li><strong>Assinantes fiéis</strong> viraram Campeões (61) ou Potenciais Fiéis (36). Acertou.</li>
+<li><strong>Regulares</strong> foram quase todos para Potenciais Fiéis (203). Faz sentido: compram bem, mas ainda não estão no topo.</li>
+<li><strong>Sumidos</strong> foram para Não Podemos Perdê-los (65) e Em Risco (20). O RFM encontrou exatamente o que precisava encontrar.</li>
+<li><strong>Novatos</strong> viraram, em sua maioria, Novos Clientes (87).</li>
+<li>Os <strong>presenteadores</strong>, porém, caíram em Quase Dormindo (71) e Perdidos (24). Para o RFM, quem comprou uma vez há um ano está esfriando. Mas nós sabemos que <strong>eles voltam em dezembro</strong>! O RFM não enxerga <strong>sazonalidade</strong>: ele só olha o retrovisor.</li>
+<li>E 71 <strong>ocasionais</strong> foram parar em “Clientes Fiéis”, porque a regra desse segmento (notas de 2 a 4 em tudo) é bem generosa. O nome do segmento promete mais do que ele entrega.</li>
+</ul>
+<blockquote class="blockquote">
+<p><strong>O RFM é ótimo para separar o joio do trigo, mas o nome do segmento é uma etiqueta, não um diagnóstico.</strong> Conhecer o negócio (como a sazonalidade dos presentes de Natal) continua sendo trabalho humano.</p>
+</blockquote>
+</section>
+<section id="onde-está-o-dinheiro" class="level2">
+<h2 class="anchored" data-anchor-id="onde-está-o-dinheiro">💰 Onde está o dinheiro?</h2>
+<p>Vamos calcular quanto cada segmento representa em clientes e em receita:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>resumo <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pct_clientes =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> customers <span class="sc">/</span> <span class="fu">sum</span>(customers), <span class="dv">1</span>),</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">pct_receita  =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> revenue <span class="sc">/</span> <span class="fu">sum</span>(revenue), <span class="dv">1</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(segment, customers, pct_clientes, revenue, pct_receita)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 9 × 5
+  segment               customers pct_clientes revenue pct_receita
+  &lt;chr&gt;                     &lt;int&gt;        &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;
+1 Potenciais Fiéis            305         30.5  447514        44.1
+2 Campeões                     68          6.8  284216        28  
+3 Não Podemos Perdê-los        65          6.5   97505         9.6
+4 Clientes Fiéis              122         12.2   53104         5.2
+5 Em Risco                     20          2     51214         5  
+6 Quase Dormindo              154         15.4   27999         2.8
+7 Perdidos                    125         12.5   24155         2.4
+8 Novos Clientes              124         12.4   19824         2  
+9 Precisam de Atenção          17          1.7    9357         0.9</code></pre>
+</div>
+</div>
+<p>Aqui está a moral da história em números: <strong>os Campeões são apenas 6,8% dos clientes, mas trazem 28% da receita</strong>. Somados aos Potenciais Fiéis, 37% dos clientes respondem por <strong>72% do faturamento</strong>. É o velho princípio de Pareto aparecendo de novo. No outro extremo, os Perdidos são 12,5% da base e trazem só 2,4% da receita.</p>
+<p>O pacote desenha essa comparação lado a lado:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rfm_plot_revenue_dist</span>(resumo,</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>                      <span class="at">legend_labels =</span> <span class="fu">c</span>(<span class="st">"Receita"</span>, <span class="st">"Clientes"</span>),</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>                      <span class="at">plot_title    =</span> <span class="st">"Participação de cada segmento em receita e clientes"</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>                      <span class="at">flip =</span> <span class="cn">TRUE</span>, <span class="at">axis_label_size =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Repare como o gráfico conta a história: nos Campeões e nos Não Podemos Perdê-los, a barra escura (receita) é bem maior que a clara (clientes). Já nos Quase Dormindo, Perdidos e Novos Clientes acontece o contrário: muita gente, pouco dinheiro.</p>
+<p>Outro gráfico revelador é a <strong>mediana de dias desde a última compra</strong> em cada segmento:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rfm_plot_median_recency</span>(segmentos, <span class="at">sort =</span> <span class="cn">TRUE</span>, <span class="at">ascending =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>                        <span class="at">plot_title  =</span> <span class="st">"Mediana de dias desde a última compra"</span>,</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>                        <span class="at">xaxis_label =</span> <span class="st">"Segmento"</span>,</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>                        <span class="at">yaxis_label =</span> <span class="st">"Dias"</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>                        <span class="at">axis_label_size =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Campeões e Novos Clientes compraram, em mediana, há menos de um mês. Mas olhe os <strong>Clientes Fiéis</strong>: a mediana deles é de 285 dias sem comprar! É a confirmação do que vimos na conferência dos perfis escondidos: com regras tão largas, esse segmento mistura gente que já está esfriando.</p>
+<p>E, para ver cada cliente como um ponto, o gráfico de dispersão de valor gasto contra recência:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rfm_plot_segment_scatter</span>(segmentos, <span class="at">x =</span> <span class="st">"monetary"</span>, <span class="at">y =</span> <span class="st">"recency"</span>,</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>                         <span class="at">plot_title   =</span> <span class="st">"Valor gasto x dias desde a última compra"</span>,</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">legend_title =</span> <span class="st">"Segmento"</span>,</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>                         <span class="at">xaxis_label  =</span> <span class="st">"Valor gasto (R$)"</span>,</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>                         <span class="at">yaxis_label  =</span> <span class="st">"Recência (dias)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Dá para ver o mapa inteiro da loja. Embaixo, à direita, estão os Campeões: gastaram muito e compraram há poucos dias. Encostados no eixo vertical, à esquerda, estão os que gastaram pouco, dos Novos Clientes (embaixo) aos Perdidos (lá no alto). E no meio, na altura de 300 a 450 dias, aparece a “nuvem” verde: clientes que gastaram bem e sumiram. É ali que estão os Não Podemos Perdê-los e os Em Risco.</p>
+</section>
+<section id="e-a-campanha-de-natal" class="level2">
+<h2 class="anchored" data-anchor-id="e-a-campanha-de-natal">🎄 E a campanha de Natal?</h2>
+<p>Voltemos à pergunta da dona da Café do Cerrado. Vamos comparar duas estratégias com o mesmo orçamento de R$ 5 mil:</p>
+<ul>
+<li><strong>Estratégia A:</strong> cupom de R$ 5 para os 1.000 clientes.</li>
+<li><strong>Estratégia B:</strong> o orçamento dividido por segmento, com ofertas diferentes. Um mimo de R$ 10 para os Campeões, uma oferta forte de R$ 25 para os Não Podemos Perdê-los e Em Risco, R$ 15 para os Precisam de Atenção, R$ 5 para os Potenciais Fiéis, R$ 3 (um e-mail de boas-vindas caprichado) para os Novos Clientes e <strong>nada</strong> para os Perdidos e Quase Dormindo.</li>
+</ul>
+<p>Para comparar, preciso de uma <strong>taxa de resposta incremental</strong>: a proporção de clientes que fazem uma compra <em>que não aconteceria sem a campanha</em>. Atenção: <strong>as taxas abaixo são hipotéticas</strong>, escolhidas só para ilustrar o raciocínio. Na vida real, elas vêm de campanhas anteriores ou de um teste.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>estrategia_a <span class="ot">&lt;-</span> resumo <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(segment, <span class="at">clientes =</span> customers, <span class="at">ticket =</span> aov,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>            <span class="at">custo =</span> <span class="dv">5</span> <span class="sc">*</span> clientes, <span class="at">taxa_incremental =</span> <span class="fl">0.04</span>)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>estrategia_b <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>segment,                <span class="sc">~</span>custo_por_cliente, <span class="sc">~</span>taxa_incremental,</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Campeões"</span>,                              <span class="dv">10</span>,              <span class="fl">0.15</span>,</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Não Podemos Perdê-los"</span>,                 <span class="dv">25</span>,              <span class="fl">0.20</span>,</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Em Risco"</span>,                              <span class="dv">25</span>,              <span class="fl">0.20</span>,</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Precisam de Atenção"</span>,                   <span class="dv">15</span>,              <span class="fl">0.12</span>,</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Potenciais Fiéis"</span>,                       <span class="dv">5</span>,              <span class="fl">0.08</span>,</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Novos Clientes"</span>,                         <span class="dv">3</span>,              <span class="fl">0.06</span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(resumo, segment, <span class="at">clientes =</span> customers, <span class="at">ticket =</span> aov), <span class="at">by =</span> <span class="st">"segment"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">custo =</span> custo_por_cliente <span class="sc">*</span> clientes)</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(<span class="st">"A: cupom de R$ 5 para todos"</span> <span class="ot">=</span> estrategia_a,</span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>          <span class="st">"B: orçamento por segmento"</span>   <span class="ot">=</span> estrategia_b,</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>          <span class="at">.id =</span> <span class="st">"estrategia"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">receita_extra =</span> clientes <span class="sc">*</span> taxa_incremental <span class="sc">*</span> ticket) <span class="sc">|&gt;</span></span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(estrategia) <span class="sc">|&gt;</span></span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">clientes_contatados =</span> <span class="fu">sum</span>(clientes),</span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a>            <span class="at">investimento  =</span> <span class="fu">sum</span>(custo),</span>
+<span id="cb25-24"><a href="#cb25-24" aria-hidden="true" tabindex="-1"></a>            <span class="at">receita_extra =</span> <span class="fu">round</span>(<span class="fu">sum</span>(receita_extra)),</span>
+<span id="cb25-25"><a href="#cb25-25" aria-hidden="true" tabindex="-1"></a>            <span class="at">roi           =</span> <span class="fu">round</span>((receita_extra <span class="sc">-</span> investimento) <span class="sc">/</span> investimento, <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 5
+  estrategia                clientes_contatados investimento receita_extra   roi
+  &lt;chr&gt;                                   &lt;int&gt;        &lt;dbl&gt;         &lt;dbl&gt; &lt;dbl&gt;
+1 A: cupom de R$ 5 para to…                1000         5000          5636  0.13
+2 B: orçamento por segmento                 599         4957          9674  0.95</code></pre>
+</div>
+</div>
+<p>Com praticamente o mesmo investimento, a estratégia B contata <strong>40% menos clientes</strong> e gera <strong>quase o dobro de receita extra</strong>. O ROI sobe de 13% para 95%. O segredo não é mágica: é <strong>colocar o dinheiro onde a resposta é maior</strong> e parar de gastar com quem não vai responder.</p>
+<blockquote class="blockquote">
+<p><strong>Segmentar não é só organizar a base: é decidir onde colocar cada real do orçamento.</strong></p>
+</blockquote>
+<p>Mas atenção: as taxas eram hipotéticas. Para provar que a estratégia B funciona de verdade, o caminho é um <strong>teste A/B</strong> (veja o post <a href="../../posts/teste_ab_significancia_e_tamanho_do_efeito/index.html"><em>Deu p &lt; 0,05 no Teste A/B. E agora?</em></a>). E se você quiser levar a incerteza das taxas em conta, uma <a href="../../posts/simulacao_monte_carlo_roi_campanhas/index.html">simulação de Monte Carlo do ROI</a> resolve.</p>
+</section>
+<section id="rfm-ou-k-means" class="level2">
+<h2 class="anchored" data-anchor-id="rfm-ou-k-means">🤔 RFM ou K-Means?</h2>
+<p>No <a href="../../posts/kmeans_segmentacao_de_mercado/index.html">post sobre K-Means</a>, nós também segmentamos clientes. Qual é a diferença?</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>RFM</th>
+<th>K-Means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quem define os grupos</td>
+<td>O gestor, com regras</td>
+<td>O algoritmo, com distâncias</td>
+</tr>
+<tr class="even">
+<td>Variáveis</td>
+<td>Sempre as mesmas três: R, F e M</td>
+<td>Quaisquer variáveis</td>
+</tr>
+<tr class="odd">
+<td>Interpretação</td>
+<td>Imediata (“Campeões”)</td>
+<td>É preciso “batizar” os clusters</td>
+</tr>
+<tr class="even">
+<td>Padronização</td>
+<td>Não precisa (as notas já vão de 1 a 5)</td>
+<td>Essencial</td>
+</tr>
+<tr class="odd">
+<td>Ponto fraco</td>
+<td>Regras arbitrárias, sobrepostas e só olha o passado</td>
+<td>Escolha do K e preferência por grupos “redondos”</td>
+</tr>
+</tbody>
+</table>
+<p>Não é um ou outro. Os três números do RFM (ou as três notas) são <strong>ótimas variáveis de entrada para um K-Means</strong>: você deixa o algoritmo descobrir os grupos e usa o RFM para dar nome a eles. E se a pergunta for “<strong>qual a probabilidade</strong> de este cliente cancelar?”, o caminho é um modelo preditivo, como a <a href="../../posts/regressao_logistica_previsao_de_churn/index.html">regressão logística</a>, em que as notas RFM podem entrar como preditores.</p>
+</section>
+<section id="o-que-mudou-na-versão-0.5.1-e-por-que-isso-importa" class="level2">
+<h2 class="anchored" data-anchor-id="o-que-mudou-na-versão-0.5.1-e-por-que-isso-importa">🆕 O que mudou na versão 0.5.1 (e por que isso importa)</h2>
+<p>A versão 0.5.1 do <code>{rfm}</code> chegou ao CRAN em 15 de novembro de 2026. Se você já usava o pacote, preste atenção em quatro mudanças (detalhadas no <a href="https://blog.rsquaredacademy.com/posts/rfm-0-5-1/">post do autor</a> e no <a href="https://rfm.rsquaredacademy.com/news/">registro de alterações</a>):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mudança</th>
+<th>O que significa na prática</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Novo jeito de calcular os cortes</strong></td>
+<td>As faixas automáticas agora são intervalos de quantis fechados à direita. Clientes perto de uma fronteira <strong>podem mudar de nota e de segmento</strong> em relação à versão 0.5.0</td>
+</tr>
+<tr class="even">
+<td><strong>Número de faixas diferente para cada letra</strong></td>
+<td>Os argumentos <code>recency_bins</code>, <code>frequency_bins</code> e <code>monetary_bins</code> permitem, por exemplo, 3 faixas de recência e 5 de valor</td>
+</tr>
+<tr class="odd">
+<td><strong>Dados por cliente mais robustos</strong></td>
+<td><code>rfm_table_customer()</code> aceita a recência como data ou como número de dias, e agora <strong>dá erro</strong> se houver IDs de cliente duplicados (antes duplicava linhas em silêncio)</td>
+</tr>
+<tr class="even">
+<td><strong>Segmentos mais previsíveis</strong></td>
+<td>Nomes como <code>"1"</code> funcionam, a regra “a primeira que servir vence” foi mantida e quem não se encaixa vai para <code>Others</code></td>
+</tr>
+</tbody>
+</table>
+<p>Veja a segunda novidade em ação, com só três faixas de recência:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>rfm_3faixas <span class="ot">&lt;-</span> <span class="fu">rfm_table_order</span>(pedidos, customer_id, order_date, revenue,</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>                               data_analise, <span class="at">recency_bins =</span> <span class="dv">3</span>)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>rfm_3faixas<span class="sc">$</span>threshold</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  recency_lower recency_upper frequency_lower frequency_upper monetary_lower
+1             1            81               1               1           29.0
+2            81           314               1               3          144.8
+3           314           702               3               6          267.2
+4            NA            NA               6              11          724.8
+5            NA            NA              11              33         1553.2
+  monetary_upper
+1          144.8
+2          267.2
+3          724.8
+4         1553.2
+5         6487.0</code></pre>
+</div>
+</div>
+<p>As linhas 4 e 5 da recência ficaram vazias (<code>NA</code>), porque agora ela tem só três faixas. Se fizer isso, lembre-se de <strong>ajustar as regras dos segmentos</strong>: uma regra que pede R = 5 nunca vai encontrar ninguém.</p>
+<blockquote class="blockquote">
+<p><strong>Moral da história: sempre anote a versão do pacote no seu relatório.</strong> A mesma análise, rodada em versões diferentes, pode mudar quem é “Campeão”. É por isso que este post começa com <code>packageVersion("rfm")</code>.</p>
+</blockquote>
+<p>Um aviso honesto: o site do pacote informa que o <code>{rfm}</code> está em <strong>modo de manutenção</strong>, recebendo apenas correções, e que um pacote sucessor está em desenvolvimento. Pode usar com tranquilidade, mas fique de olho nas novidades.</p>
+</section>
+<section id="bônus-um-relatório-pronto-para-o-gestor" class="level2">
+<h2 class="anchored" data-anchor-id="bônus-um-relatório-pronto-para-o-gestor">🎁 Bônus: um relatório pronto para o gestor</h2>
+<p>Se você precisa entregar o resultado para alguém que não usa R, o pacote gera um <strong>relatório HTML completo</strong> com uma única função (ela exige os pacotes <code>DT</code>, <code>rmarkdown</code> e <code>rmdformats</code>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rfm_create_report</span>(rfm_resultado, segmentos,</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">folder_name =</span> <span class="st">"relatorio-rfm"</span>,</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>                  <span class="at">file_name   =</span> <span class="st">"relatorio-rfm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>E, para explorar os dados com cliques em vez de código, existe até um aplicativo Shiny: <code>rfm_launch_app()</code>.</p>
+</section>
+<section id="cuidados-antes-de-sair-segmentando" class="level2">
+<h2 class="anchored" data-anchor-id="cuidados-antes-de-sair-segmentando">⚠️ Cuidados antes de sair segmentando</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Cuidado</th>
+<th>Por quê</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>O RFM olha o retrovisor</td>
+<td>Ele descreve o passado; não prevê o futuro. Para prever, use um modelo (como a regressão logística)</td>
+</tr>
+<tr class="even">
+<td>Sazonalidade</td>
+<td>Os presenteadores de Natal pareceram “quase dormindo”, mas voltam todo dezembro</td>
+</tr>
+<tr class="odd">
+<td>Compras naturalmente raras</td>
+<td>Em imóveis, carros ou formaturas, a frequência quase não varia e a letra F perde o sentido</td>
+</tr>
+<tr class="even">
+<td>A data da foto importa</td>
+<td>Mudar a <code>analysis_date</code> ou a janela de histórico muda todas as notas</td>
+</tr>
+<tr class="odd">
+<td>As notas são relativas à sua base</td>
+<td>Um “Campeão” de uma loja pequena pode ser um cliente médio de outra</td>
+</tr>
+<tr class="even">
+<td>Devoluções e estornos</td>
+<td>Podem gerar receita negativa; a versão 0.5.1 passou a mostrá-la nos gráficos, então trate antes</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="em-resumo" class="level2">
+<h2 class="anchored" data-anchor-id="em-resumo">🎯 Em resumo:</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Etapa</th>
+<th>O que fizemos</th>
+<th>Função no <code>{rfm}</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Preparar</td>
+<td>Uma linha por pedido: cliente, data e valor</td>
+<td>(seus dados)</td>
+</tr>
+<tr class="even">
+<td>Pontuar</td>
+<td>Recência, frequência e valor viram notas de 1 a 5</td>
+<td><code>rfm_table_order()</code></td>
+</tr>
+<tr class="odd">
+<td>Explorar</td>
+<td>Mapa de calor, distribuição de pedidos, histogramas</td>
+<td><code>rfm_plot_heatmap()</code>, <code>rfm_plot_order_dist()</code>, <code>rfm_plot_histogram()</code></td>
+</tr>
+<tr class="even">
+<td>Segmentar</td>
+<td>Regras de notas viram segmentos com nome</td>
+<td><code>rfm_segment()</code></td>
+</tr>
+<tr class="odd">
+<td>Resumir</td>
+<td>Clientes, pedidos, receita e ticket por segmento</td>
+<td><code>rfm_segment_summary()</code>, <code>rfm_plot_revenue_dist()</code></td>
+</tr>
+<tr class="even">
+<td>Agir</td>
+<td>Orçamento e oferta diferentes para cada segmento</td>
+<td>(decisão de negócio + teste A/B)</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>RFM responde a três perguntas: <strong>há quanto tempo</strong>, <strong>quantas vezes</strong> e <strong>quanto</strong>.</li>
+<li>Na recência, <strong>menos dias é melhor</strong>, por isso a nota é invertida.</li>
+<li>As regras dos segmentos se sobrepõem, e <strong>a primeira que servir vence</strong>: a ordem é uma decisão de negócio.</li>
+<li>Na Café do Cerrado, <strong>6,8% dos clientes (os Campeões) trouxeram 28% da receita</strong>.</li>
+<li>Concentrar o orçamento por segmento quase <strong>dobrou a receita extra</strong> da campanha (com taxas hipotéticas, que precisam ser testadas).</li>
+<li>O RFM não enxerga sazonalidade nem prevê o futuro: o conhecimento do negócio continua indispensável.</li>
+</ol>
+<p>Quer praticar? O <code>{rfm}</code> traz os dados <code>rfm_data_orders</code>, com 4.906 pedidos de 995 clientes. Rode <code>rfm_table_order(rfm_data_orders, customer_id, order_date, revenue, as.Date("2006-12-31"))</code>, aplique os mesmos segmentos e confira: você deve encontrar 341 Potenciais Fiéis e 35 Campeões. O código completo deste post está no arquivo <code>codigo.R</code>, na pasta do post.</p>
+<p>E aquela pergunta do começo? A dona da Café do Cerrado não vai mandar cupom para todo mundo. Ela vai mandar um mimo para os 68 Campeões, ligar para os 85 clientes valiosos que sumiram e, em janeiro, testar se a estratégia funcionou. Três perguntas, cinco notas e uma tabela de regras.</p>
+<blockquote class="blockquote">
+<p><strong>Isso, para mim, é a alfabetização de dados na veia!</strong></p>
+</blockquote>
+<p><strong>Referências</strong></p>
+<ul>
+<li>Hebbali, A. (2026). <em>rfm 0.5.1</em>. Rsquared Academy Blog. <a href="https://blog.rsquaredacademy.com/posts/rfm-0-5-1/" class="uri">https://blog.rsquaredacademy.com/posts/rfm-0-5-1/</a> (republicado no <a href="https://www.r-bloggers.com/2026/11/rfm-0-5-1/">R-bloggers</a>).</li>
+<li>Hebbali, A. (2026). <em>rfm: Recency, Frequency and Monetary Value Analysis</em>. Pacote R, versão 0.5.1. <a href="https://rfm.rsquaredacademy.com/" class="uri">https://rfm.rsquaredacademy.com/</a> · <a href="https://cran.r-project.org/package=rfm" class="uri">https://cran.r-project.org/package=rfm</a></li>
+<li>Blattberg, R. C., Kim, B.-D., &amp; Neslin, S. A. (2008). RFM Analysis. In <em>Database Marketing</em> (cap. 12). Springer. <a href="https://doi.org/10.1007/978-0-387-72579-6_12" class="uri">https://doi.org/10.1007/978-0-387-72579-6_12</a></li>
+</ul>
+<p>EDA | TESTE T | ENQUETES | ANOVA | MODELOS DE REGRESSÃO | ANÁLISE FATORIAL | MODELAGEM DE EQUAÇÕES ESTRUTURAIS | TRI | RASCH MODELS | MACHINE LEARNING</p>
+<p><img src="images/whatsapp_logo.png" width="20" height="20"> <a href="https://wa.me/5562992138972"><strong>Prof.&nbsp;Jobenil Júnior</strong></a></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/jobenil\.github\.io\/MeuNomeEhJob\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

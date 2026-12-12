@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/analise_rfm_recencia_frequencia_valor/index.html",
       "/posts/analise_cesta_de_compras_apriori/index.html",
       "/posts/kmeans_segmentacao_de_mercado/index.html",
       "/posts/regressao_logistica_previsao_de_churn/index.html",

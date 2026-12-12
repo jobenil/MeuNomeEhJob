@@ -1,0 +1,468 @@
+---
+title: "Quem São Seus Melhores Clientes? Análise RFM no R em 15 Minutos"
+description: "Recência, Frequência e Valor Monetário explicados com dois anos de pedidos simulados de uma loja de cafés: calcule os escores com o pacote {rfm} 0.5.1, dê nome aos segmentos, descubra onde está o dinheiro e planeje a campanha de Natal."
+author: "Jobenil Júnior"
+date: "2026-12-19"
+execute:
+  warning: false
+  message: false
+categories: [r-code, rfm, segmentação de clientes, recência, frequência, valor monetário, crm, varejo, marketing analytics, alfabetização de dados, data literacy]
+image: "images/analise_rfm_capa.png"
+---
+
+Dezembro chegou e a dona da **Café do Cerrado**, uma pequena loja virtual de cafés especiais aqui de Goiás, me mandou uma mensagem: *"Professor, tenho R\$ 5 mil para a campanha de Natal. Mando um cupom para os mil clientes da base ou concentro o dinheiro em quem realmente importa? E, se for concentrar, **quem são essas pessoas?**"*
+
+Antes de responder, devolvi uma pergunta para ela (e faço a mesma para você):
+
+> **Se você só pudesse fazer três perguntas sobre cada cliente, quais seriam?**
+
+Pense um pouco. Eu aposto que as suas três perguntas se parecem com estas: *Quando foi a última vez que ele comprou? Quantas vezes ele já comprou? Quanto ele já gastou?* Pronto: você acabou de reinventar a **Análise RFM**, uma das ferramentas mais antigas, mais simples e mais lucrativas do marketing. Ela nasceu no marketing direto, na época em que as empresas mandavam catálogos de papel pelo correio e precisavam decidir para quem valia a pena pagar o selo.
+
+![](images/analise_rfm_capa.png){fig-align="center" width="100%"}
+
+> **Inspiração:** este post nasceu da leitura do artigo [*rfm 0.5.1*](https://blog.rsquaredacademy.com/posts/rfm-0-5-1/), de **Aravind Hebbali**, autor e mantenedor do pacote `{rfm}`, publicado no *Rsquared Academy Blog* e republicado no [R-bloggers](https://www.r-bloggers.com/2026/11/rfm-0-5-1/). Recomendo a leitura do original, junto com a [documentação do pacote](https://rfm.rsquaredacademy.com/) e a [página no CRAN](https://cran.r-project.org/package=rfm). Aqui eu adaptei as ideias para o nosso contexto, com dados simulados de uma loja brasileira e muita conversa sobre o que fazer com os resultados.
+
+Nos últimos posts, nós já fizemos três perguntas diferentes à mesma base de clientes: *"quem se parece com quem?"* no [post sobre K-Means](../kmeans_segmentacao_de_mercado/index.qmd), *"o que se compra junto?"* no [post sobre cesta de compras](../analise_cesta_de_compras_apriori/index.qmd) e *"quem vai cancelar?"* no [post sobre churn](../regressao_logistica_previsao_de_churn/index.qmd). Hoje a pergunta é a mais básica de todas: **"quem são os meus melhores clientes, e quem eu estou perdendo?"**
+
+## 🧸 Imagine assim:
+
+Pense no padeiro do seu bairro. Ele não tem planilha nenhuma, mas sabe de cabeça que a Dona Maria vem **todo dia** às sete da manhã, que o Seu João **sumiu** há um mês (será que se mudou?) e que a família da esquina compra **pouco**, mas quando compra é a encomenda **grande** do aniversário.
+
+Sem perceber, o padeiro está avaliando cada cliente em três dimensões. A Análise RFM é exatamente a memória do padeiro, só que escrita em números, para uma loja que tem milhares de clientes e nenhum padeiro capaz de lembrar de todos.
+
+## 🔤 R, F e M: as três letras
+
+| Letra | Pergunta | Coluna no pacote `{rfm}` | Melhor quando... | Por que importa |
+|---------------|---------------|---------------|---------------|---------------|
+| **R**ecência | Há quanto tempo comprou pela última vez? | `recency_days` | **menor** | Quem comprou há pouco tem mais chance de voltar |
+| **F**requência | Quantas vezes comprou? | `transaction_count` | maior | Mede hábito e relacionamento |
+| **M**onetário | Quanto gastou no total? | `amount` | maior | Mede o valor financeiro do cliente |
+
+> **Repare no detalhe que confunde muita gente: na Recência, número pequeno é bom.** Um cliente que comprou há 3 dias está "quente"; um que comprou há 300 dias está esfriando. Por isso, a nota máxima de recência vai para quem tem *menos* dias desde a última compra.
+
+## 🎲 Do número à nota: escores de 1 a 5
+
+Recência em dias, frequência em pedidos e valor em reais estão em escalas completamente diferentes. Como comparar? A solução do RFM é elegante: **transformar cada métrica em uma nota de 1 a 5**.
+
+A receita é cortar os clientes em **quintis**, isto é, cinco faixas com aproximadamente 20% dos clientes cada. Os 20% que mais gastaram recebem M = 5, os 20% seguintes recebem M = 4, e assim por diante. O mesmo vale para F e, com o sinal invertido, para R.
+
+No final, cada cliente ganha um "código" de três dígitos. Um cliente **555** comprou há pouco, compra muito e gasta muito: é o sonho de qualquer loja. Um cliente **151** sumiu, mas comprava com frequência... e gastava pouco. São 5 × 5 × 5 = **125 combinações possíveis**, que depois vamos agrupar em segmentos com nomes que um gerente entende.
+
+Se você leu o post [*Afinal, como se calcula os quartis?*](../afinal_como_se_calcula_os_quartis/index.qmd), já sabe que existe mais de um jeito de cortar uma variável em faixas. Guarde essa informação, porque ela vai voltar quando falarmos da versão 0.5.1 do pacote.
+
+## 🛒 Exemplo prático: a Café do Cerrado
+
+Vamos simular **dois anos de pedidos** (de dezembro de 2024 a novembro de 2026) de 1.000 clientes. Para que a análise tenha algo a descobrir, eu escondi nos dados seis perfis de cliente. O RFM **não vai ver** essa coluna; no final, vamos conferir se ele conseguiu "adivinhar" quem é quem.
+
+| Perfil escondido | Proporção | Comportamento simulado |
+|------------------------|:----------------------:|------------------------|
+| Assinante fiel | 10% | Compra cerca de uma vez por mês, ticket alto, continua ativo |
+| Regular | 24% | Compra a cada dois meses, ticket médio |
+| Novato | 12% | Fez a primeira compra nos últimos três meses |
+| Presenteador | 10% | Comprou um kit caro no Natal passado e só |
+| Sumido | 14% | Comprava bem, com frequência, e parou há 8 a 14 meses |
+| Ocasional | 30% | Compra de vez em quando, ticket baixo |
+
+```{r warning=FALSE, message=FALSE}
+library(rfm)
+library(dplyr)
+library(purrr)
+library(ggplot2)
+
+packageVersion("rfm")   # este post foi escrito com a versão 0.5.1
+
+set.seed(2026)
+
+data_analise <- as.Date("2026-12-01")   # a "foto" da base é tirada neste dia
+inicio       <- as.Date("2024-12-01")   # começo do histórico de pedidos
+
+# Perfis escondidos (o RFM NÃO conhece esta tabela)
+perfis <- tibble::tribble(
+  ~perfil,          ~prop, ~ticket, ~intervalo, ~ini_min, ~ini_max, ~fim_min, ~fim_max,
+  "Assinante fiel",  0.10,     190,         30,        0,      200,        0,       20,
+  "Regular",         0.24,     120,         60,        0,      400,        0,       90,
+  "Novato",          0.12,      95,         25,      640,      725,        0,        0,
+  "Presenteador",    0.10,     280,        365,      370,      385,      330,      345,
+  "Sumido",          0.14,     170,         40,        0,      200,      240,      420,
+  "Ocasional",       0.30,      70,        150,        0,      700,        0,      500
+)
+
+clientes <- tibble(
+  customer_id = sprintf("C%04d", 1:1000),
+  perfil      = sample(perfis$perfil, 1000, replace = TRUE, prob = perfis$prop)
+) |>
+  left_join(perfis, by = "perfil")
+
+# Gera os pedidos de um cliente: começa em "ini", para em "fim",
+# com intervalos aleatórios entre compras e valores log-normais
+gera_pedidos <- function(id, ticket, intervalo, ini_min, ini_max, fim_min, fim_max) {
+  total <- as.numeric(data_analise - inicio)
+  ini   <- runif(1, ini_min, ini_max)
+  fim   <- max(ini, total - runif(1, fim_min, fim_max))
+  dias  <- ini
+  repeat {
+    proximo <- tail(dias, 1) + rexp(1, rate = 1 / intervalo)
+    if (proximo > fim) break
+    dias <- c(dias, proximo)
+  }
+  tibble(customer_id = id,
+         order_date  = inicio + floor(dias),
+         revenue     = round(rlnorm(length(dias), log(ticket), 0.35)))
+}
+
+pedidos <- clientes |>
+  select(id = customer_id, ticket, intervalo, ini_min, ini_max, fim_min, fim_max) |>
+  pmap_dfr(gera_pedidos)
+
+pedidos
+
+summarise(pedidos,
+          clientes = n_distinct(customer_id), pedidos = n(),
+          primeiro = min(order_date), ultimo = max(order_date),
+          receita  = sum(revenue))
+```
+
+Repare no formato: **uma linha por pedido**, com apenas três colunas: quem comprou (`customer_id`), quando (`order_date`) e quanto (`revenue`). É exatamente o que qualquer sistema de vendas, ERP ou planilha de loja virtual consegue exportar. São 6.429 pedidos e pouco mais de R\$ 1 milhão em receita em dois anos.
+
+## ⚙️ Calculando o RFM com uma linha de código
+
+A função `rfm_table_order()` faz todo o trabalho pesado: agrupa os pedidos por cliente, calcula as três métricas e atribui as notas.
+
+```{r warning=FALSE, message=FALSE}
+rfm_resultado <- rfm_table_order(
+  data          = pedidos,
+  customer_id   = customer_id,
+  order_date    = order_date,
+  revenue       = revenue,
+  analysis_date = data_analise
+)
+
+rfm_resultado$rfm
+```
+
+Agora temos **uma linha por cliente**. Vamos ler o cliente `C0001`: comprou pela última vez há 6 dias (`recency_days`), fez 3 pedidos (`transaction_count`) e gastou R\$ 332 (`amount`). As notas dele são R = 5, F = 2 e M = 3, e o código RFM é **523**: um cliente "quente", que acabou de chegar e ainda está construindo o relacionamento. Já o `C0005` (código **255**) é o oposto: fez 18 pedidos e gastou mais de R\$ 3 mil, mas não aparece há 325 dias. **Esse é um cliente que a loja não pode perder.**
+
+O argumento `analysis_date` merece um comentário: ele é a data em que você "tira a foto" da base. A recência é sempre contada até essa data. Rodar a mesma análise com a foto tirada em outro dia muda as notas.
+
+E onde estão os cortes de cada faixa? O pacote guarda tudo em `threshold`:
+
+```{r warning=FALSE, message=FALSE}
+rfm_resultado$threshold
+```
+
+Leia linha a linha. Na recência, quem comprou há até 38 dias está na faixa 1 da tabela (que corresponde à **nota 5**, lembre-se da inversão) e quem não compra há mais de 355 dias está na última faixa (**nota 1**). No valor monetário, a nota 5 vai para quem gastou mais de R\$ 1.553 em dois anos.
+
+Agora um detalhe curioso na frequência: as duas primeiras faixas começam em 1. Isso acontece porque **266 clientes fizeram exatamente um pedido**, e não há como dividir 266 pessoas empatadas entre duas faixas diferentes. Por isso a nota F = 1 ficou com 266 clientes, e não com 200. Empates são comuns na frequência, porque ela é uma contagem pequena.
+
+## 🗺️ Olhando o mapa
+
+O pacote traz uma coleção de gráficos prontos. O mais útil, na minha opinião, é o **mapa de calor**, que cruza frequência e recência e pinta cada célula com o valor monetário médio:
+
+```{r warning=FALSE, message=FALSE, fig.width=8, fig.height=6}
+rfm_plot_heatmap(rfm_resultado,
+                 plot_title   = "Valor médio por combinação de Recência e Frequência",
+                 xaxis_label  = "Frequência (nota)",
+                 yaxis_label  = "Recência (nota)",
+                 legend_title = "Valor médio (R$)")
+```
+
+A leitura é imediata: **quanto mais frequente, mais o cliente gasta**. Em qualquer linha, a coluna de frequência 5 é sempre a mais escura, e o canto superior direito (compra muito *e* comprou há pouco) é onde está o ouro da loja. Mas repare na parte de baixo: as linhas de recência 1 e 2 (clientes que não compram há muito tempo) também têm células bem azuis nas frequências 4 e 5. São clientes valiosos que **pararam de comprar**. Guarde essa observação.
+
+Outro gráfico útil é a distribuição do número de pedidos por cliente:
+
+```{r warning=FALSE, message=FALSE, fig.width=8, fig.height=5}
+rfm_plot_order_dist(rfm_resultado,
+                    plot_title   = "Quantos pedidos cada cliente fez?",
+                    xaxis_label  = "Número de pedidos",
+                    yaxis_label  = "Clientes")
+```
+
+É o retrato típico do varejo: muita gente compra uma ou duas vezes, e uma "cauda longa" de poucos clientes faz dezenas de pedidos. E se você quiser ver cada métrica separadamente, use `rfm_plot_histogram()`:
+
+```{r warning=FALSE, message=FALSE, fig.width=8, fig.height=5}
+rfm_plot_histogram(rfm_resultado, metric = "recency",
+                   plot_title  = "Dias desde a última compra",
+                   xaxis_label = "Recência (dias)",
+                   yaxis_label = "Clientes")
+```
+
+O histograma mostra dois "morros": um grupo grande que comprou recentemente e outro, menor, que não compra há quase um ano. Esse segundo morro tem nome e sobrenome nos nossos dados: são os presenteadores do Natal passado e os sumidos.
+
+> **Dica:** o pacote também tem `rfm_plot_bar_chart()` (todas as combinações de notas de uma vez) e, para quem gosta de gráficos interativos, o argumento `interactive = TRUE` em vários gráficos, que exige o pacote `plotly`.
+
+## 🏷️ Dando nome aos bois: os segmentos
+
+Código 523, código 255... Nenhum gerente quer ouvir números. Ele quer ouvir **"Campeões"** e **"Em Risco"**. O passo seguinte é traduzir as 125 combinações em segmentos com nome e, principalmente, com uma **ação de marketing** associada.
+
+A documentação do pacote sugere dez segmentos. Eu traduzi os nomes e acrescentei uma coluna com o que fazer com cada um:
+
+| Segmento | Original (inglês) | R | F | M | O que fazer |
+|------------|------------|:----------:|:----------:|:----------:|------------|
+| Campeões | Champions | 5 | 5 | 5 | Recompensar, pedir indicação, dar acesso antecipado a lançamentos |
+| Potenciais Fiéis | Potential Loyalist | 3–5 | 3–5 | 2–5 | Convidar para o programa de fidelidade |
+| Clientes Fiéis | Loyal Customers | 2–4 | 2–4 | 2–4 | Oferecer produtos de maior valor, pedir avaliações |
+| Promissores | Promising | 3–4 | 1–3 | 3–5 | Criar o hábito (por exemplo, uma assinatura mensal) |
+| Novos Clientes | New Customers | 4–5 | 1–3 | 1–5 | Boas-vindas caprichadas, ensinar a usar o produto |
+| Não Podemos Perdê-los | Can't Lose Them | 1–2 | 3–4 | 4–5 | Contato pessoal e uma oferta forte de retorno |
+| Em Risco | At Risk | 1–2 | 2–5 | 4–5 | Reativação personalizada |
+| Precisam de Atenção | Need Attention | 1–3 | 3–5 | 3–5 | Oferta por tempo limitado |
+| Quase Dormindo | About To Sleep | 2–3 | 1–3 | 1–4 | Lembrete, conteúdo, novidades |
+| Perdidos | Lost | 1 | 1–5 | 1–5 | Gastar pouco; no máximo, uma pesquisa de saída |
+
+No R, cada coluna da tabela vira um vetor, na mesma ordem dos nomes:
+
+```{r warning=FALSE, message=FALSE}
+nomes_segmentos <- c("Campeões", "Potenciais Fiéis", "Clientes Fiéis", "Promissores",
+                     "Novos Clientes", "Não Podemos Perdê-los", "Em Risco",
+                     "Precisam de Atenção", "Quase Dormindo", "Perdidos")
+recency_lower   <- c(5, 3, 2, 3, 4, 1, 1, 1, 2, 1)
+recency_upper   <- c(5, 5, 4, 4, 5, 2, 2, 3, 3, 1)
+frequency_lower <- c(5, 3, 2, 1, 1, 3, 2, 3, 1, 1)
+frequency_upper <- c(5, 5, 4, 3, 3, 4, 5, 5, 3, 5)
+monetary_lower  <- c(5, 2, 2, 3, 1, 4, 4, 3, 1, 1)
+monetary_upper  <- c(5, 5, 4, 5, 5, 5, 5, 5, 4, 5)
+
+segmentos <- rfm_segment(rfm_resultado, nomes_segmentos,
+                         recency_lower, recency_upper,
+                         frequency_lower, frequency_upper,
+                         monetary_lower, monetary_upper)
+
+resumo <- rfm_segment_summary(segmentos) |> arrange(desc(revenue))
+resumo
+```
+
+A função `rfm_segment_summary()` devolve, para cada segmento, o número de clientes (`customers`), de pedidos (`orders`), a receita total (`revenue`) e o ticket médio por pedido (`aov`, do inglês *average order value*).
+
+Você notou que um segmento **sumiu**? Os **Promissores** não aparecem na tabela. Será que não existe nenhum cliente com aquele perfil? Existe, sim. O motivo é outro, e é uma das lições mais importantes do post.
+
+## ⚠️ A ordem das regras é uma decisão de negócio
+
+Olhe de novo a tabela de segmentos: as regras **se sobrepõem**. Um cliente com notas R = 4, F = 3 e M = 4 se encaixa tanto em "Potenciais Fiéis" quanto em "Promissores". O `{rfm}` resolve o conflito de um jeito simples: **a primeira regra que servir vence**. Como "Potenciais Fiéis" vem antes na lista, ele "rouba" esses clientes. E quem não se encaixa em regra nenhuma vai para um segmento chamado `Others`.
+
+Vamos fazer um experimento: colocar "Promissores" em primeiro lugar e ver o que muda.
+
+```{r warning=FALSE, message=FALSE}
+ordem_nova <- c(4, 1:3, 5:10)   # Promissores primeiro, o resto na mesma ordem
+
+segmentos_b <- rfm_segment(rfm_resultado, nomes_segmentos[ordem_nova],
+                           recency_lower[ordem_nova],   recency_upper[ordem_nova],
+                           frequency_lower[ordem_nova], frequency_upper[ordem_nova],
+                           monetary_lower[ordem_nova],  monetary_upper[ordem_nova])
+
+full_join(count(segmentos,   segment, name = "ordem_original"),
+          count(segmentos_b, segment, name = "promissores_primeiro"),
+          by = "segment")
+```
+
+Mesmos dados, mesmas regras, **só a ordem mudou**, e 60 clientes trocaram de segmento: 52 saíram de "Potenciais Fiéis" e 8 de "Clientes Fiéis" para formar os "Promissores".
+
+> **A ordem dos segmentos no vetor não é um detalhe técnico: é uma decisão de negócio.** Coloque primeiro os segmentos que você mais precisa identificar com precisão.
+
+## 🔎 O RFM acertou os perfis escondidos?
+
+Agora vem a parte divertida. Nós sabemos o perfil verdadeiro de cada cliente, porque fomos nós que simulamos. Vamos cruzar com os segmentos que o RFM encontrou:
+
+```{r warning=FALSE, message=FALSE}
+segmentos |>
+  left_join(select(clientes, customer_id, perfil), by = "customer_id") |>
+  count(perfil, segment) |>
+  tidyr::pivot_wider(names_from = perfil, values_from = n, values_fill = 0)
+```
+
+Vamos interpretar:
+
+- **Assinantes fiéis** viraram Campeões (61) ou Potenciais Fiéis (36). Acertou.
+- **Regulares** foram quase todos para Potenciais Fiéis (203). Faz sentido: compram bem, mas ainda não estão no topo.
+- **Sumidos** foram para Não Podemos Perdê-los (65) e Em Risco (20). O RFM encontrou exatamente o que precisava encontrar.
+- **Novatos** viraram, em sua maioria, Novos Clientes (87).
+- Os **presenteadores**, porém, caíram em Quase Dormindo (71) e Perdidos (24). Para o RFM, quem comprou uma vez há um ano está esfriando. Mas nós sabemos que **eles voltam em dezembro**! O RFM não enxerga **sazonalidade**: ele só olha o retrovisor.
+- E 71 **ocasionais** foram parar em "Clientes Fiéis", porque a regra desse segmento (notas de 2 a 4 em tudo) é bem generosa. O nome do segmento promete mais do que ele entrega.
+
+> **O RFM é ótimo para separar o joio do trigo, mas o nome do segmento é uma etiqueta, não um diagnóstico.** Conhecer o negócio (como a sazonalidade dos presentes de Natal) continua sendo trabalho humano.
+
+## 💰 Onde está o dinheiro?
+
+Vamos calcular quanto cada segmento representa em clientes e em receita:
+
+```{r warning=FALSE, message=FALSE}
+resumo |>
+  mutate(pct_clientes = round(100 * customers / sum(customers), 1),
+         pct_receita  = round(100 * revenue / sum(revenue), 1)) |>
+  select(segment, customers, pct_clientes, revenue, pct_receita)
+```
+
+Aqui está a moral da história em números: **os Campeões são apenas 6,8% dos clientes, mas trazem 28% da receita**. Somados aos Potenciais Fiéis, 37% dos clientes respondem por **72% do faturamento**. É o velho princípio de Pareto aparecendo de novo. No outro extremo, os Perdidos são 12,5% da base e trazem só 2,4% da receita.
+
+O pacote desenha essa comparação lado a lado:
+
+```{r warning=FALSE, message=FALSE, fig.width=9, fig.height=5.5}
+rfm_plot_revenue_dist(resumo,
+                      legend_labels = c("Receita", "Clientes"),
+                      plot_title    = "Participação de cada segmento em receita e clientes",
+                      flip = TRUE, axis_label_size = 10)
+```
+
+Repare como o gráfico conta a história: nos Campeões e nos Não Podemos Perdê-los, a barra escura (receita) é bem maior que a clara (clientes). Já nos Quase Dormindo, Perdidos e Novos Clientes acontece o contrário: muita gente, pouco dinheiro.
+
+Outro gráfico revelador é a **mediana de dias desde a última compra** em cada segmento:
+
+```{r warning=FALSE, message=FALSE, fig.width=9, fig.height=5.5}
+rfm_plot_median_recency(segmentos, sort = TRUE, ascending = TRUE,
+                        plot_title  = "Mediana de dias desde a última compra",
+                        xaxis_label = "Segmento",
+                        yaxis_label = "Dias",
+                        axis_label_size = 10)
+```
+
+Campeões e Novos Clientes compraram, em mediana, há menos de um mês. Mas olhe os **Clientes Fiéis**: a mediana deles é de 285 dias sem comprar! É a confirmação do que vimos na conferência dos perfis escondidos: com regras tão largas, esse segmento mistura gente que já está esfriando.
+
+E, para ver cada cliente como um ponto, o gráfico de dispersão de valor gasto contra recência:
+
+```{r warning=FALSE, message=FALSE, fig.width=9, fig.height=6}
+rfm_plot_segment_scatter(segmentos, x = "monetary", y = "recency",
+                         plot_title   = "Valor gasto x dias desde a última compra",
+                         legend_title = "Segmento",
+                         xaxis_label  = "Valor gasto (R$)",
+                         yaxis_label  = "Recência (dias)")
+```
+
+Dá para ver o mapa inteiro da loja. Embaixo, à direita, estão os Campeões: gastaram muito e compraram há poucos dias. Encostados no eixo vertical, à esquerda, estão os que gastaram pouco, dos Novos Clientes (embaixo) aos Perdidos (lá no alto). E no meio, na altura de 300 a 450 dias, aparece a "nuvem" verde: clientes que gastaram bem e sumiram. É ali que estão os Não Podemos Perdê-los e os Em Risco.
+
+## 🎄 E a campanha de Natal?
+
+Voltemos à pergunta da dona da Café do Cerrado. Vamos comparar duas estratégias com o mesmo orçamento de R\$ 5 mil:
+
+- **Estratégia A:** cupom de R\$ 5 para os 1.000 clientes.
+- **Estratégia B:** o orçamento dividido por segmento, com ofertas diferentes. Um mimo de R\$ 10 para os Campeões, uma oferta forte de R\$ 25 para os Não Podemos Perdê-los e Em Risco, R\$ 15 para os Precisam de Atenção, R\$ 5 para os Potenciais Fiéis, R\$ 3 (um e-mail de boas-vindas caprichado) para os Novos Clientes e **nada** para os Perdidos e Quase Dormindo.
+
+Para comparar, preciso de uma **taxa de resposta incremental**: a proporção de clientes que fazem uma compra *que não aconteceria sem a campanha*. Atenção: **as taxas abaixo são hipotéticas**, escolhidas só para ilustrar o raciocínio. Na vida real, elas vêm de campanhas anteriores ou de um teste.
+
+```{r warning=FALSE, message=FALSE}
+estrategia_a <- resumo |>
+  transmute(segment, clientes = customers, ticket = aov,
+            custo = 5 * clientes, taxa_incremental = 0.04)
+
+estrategia_b <- tibble::tribble(
+  ~segment,                ~custo_por_cliente, ~taxa_incremental,
+  "Campeões",                              10,              0.15,
+  "Não Podemos Perdê-los",                 25,              0.20,
+  "Em Risco",                              25,              0.20,
+  "Precisam de Atenção",                   15,              0.12,
+  "Potenciais Fiéis",                       5,              0.08,
+  "Novos Clientes",                         3,              0.06
+) |>
+  left_join(select(resumo, segment, clientes = customers, ticket = aov), by = "segment") |>
+  mutate(custo = custo_por_cliente * clientes)
+
+bind_rows("A: cupom de R$ 5 para todos" = estrategia_a,
+          "B: orçamento por segmento"   = estrategia_b,
+          .id = "estrategia") |>
+  mutate(receita_extra = clientes * taxa_incremental * ticket) |>
+  group_by(estrategia) |>
+  summarise(clientes_contatados = sum(clientes),
+            investimento  = sum(custo),
+            receita_extra = round(sum(receita_extra)),
+            roi           = round((receita_extra - investimento) / investimento, 2))
+```
+
+Com praticamente o mesmo investimento, a estratégia B contata **40% menos clientes** e gera **quase o dobro de receita extra**. O ROI sobe de 13% para 95%. O segredo não é mágica: é **colocar o dinheiro onde a resposta é maior** e parar de gastar com quem não vai responder.
+
+> **Segmentar não é só organizar a base: é decidir onde colocar cada real do orçamento.**
+
+Mas atenção: as taxas eram hipotéticas. Para provar que a estratégia B funciona de verdade, o caminho é um **teste A/B** (veja o post [*Deu p \< 0,05 no Teste A/B. E agora?*](../teste_ab_significancia_e_tamanho_do_efeito/index.qmd)). E se você quiser levar a incerteza das taxas em conta, uma [simulação de Monte Carlo do ROI](../simulacao_monte_carlo_roi_campanhas/index.qmd) resolve.
+
+## 🤔 RFM ou K-Means?
+
+No [post sobre K-Means](../kmeans_segmentacao_de_mercado/index.qmd), nós também segmentamos clientes. Qual é a diferença?
+
+|   | RFM | K-Means |
+|------------------------|------------------------|------------------------|
+| Quem define os grupos | O gestor, com regras | O algoritmo, com distâncias |
+| Variáveis | Sempre as mesmas três: R, F e M | Quaisquer variáveis |
+| Interpretação | Imediata ("Campeões") | É preciso "batizar" os clusters |
+| Padronização | Não precisa (as notas já vão de 1 a 5) | Essencial |
+| Ponto fraco | Regras arbitrárias, sobrepostas e só olha o passado | Escolha do K e preferência por grupos "redondos" |
+
+Não é um ou outro. Os três números do RFM (ou as três notas) são **ótimas variáveis de entrada para um K-Means**: você deixa o algoritmo descobrir os grupos e usa o RFM para dar nome a eles. E se a pergunta for "**qual a probabilidade** de este cliente cancelar?", o caminho é um modelo preditivo, como a [regressão logística](../regressao_logistica_previsao_de_churn/index.qmd), em que as notas RFM podem entrar como preditores.
+
+## 🆕 O que mudou na versão 0.5.1 (e por que isso importa)
+
+A versão 0.5.1 do `{rfm}` chegou ao CRAN em 15 de novembro de 2026. Se você já usava o pacote, preste atenção em quatro mudanças (detalhadas no [post do autor](https://blog.rsquaredacademy.com/posts/rfm-0-5-1/) e no [registro de alterações](https://rfm.rsquaredacademy.com/news/)):
+
+| Mudança | O que significa na prática |
+|------------------------------------|------------------------------------|
+| **Novo jeito de calcular os cortes** | As faixas automáticas agora são intervalos de quantis fechados à direita. Clientes perto de uma fronteira **podem mudar de nota e de segmento** em relação à versão 0.5.0 |
+| **Número de faixas diferente para cada letra** | Os argumentos `recency_bins`, `frequency_bins` e `monetary_bins` permitem, por exemplo, 3 faixas de recência e 5 de valor |
+| **Dados por cliente mais robustos** | `rfm_table_customer()` aceita a recência como data ou como número de dias, e agora **dá erro** se houver IDs de cliente duplicados (antes duplicava linhas em silêncio) |
+| **Segmentos mais previsíveis** | Nomes como `"1"` funcionam, a regra "a primeira que servir vence" foi mantida e quem não se encaixa vai para `Others` |
+
+Veja a segunda novidade em ação, com só três faixas de recência:
+
+```{r warning=FALSE, message=FALSE}
+rfm_3faixas <- rfm_table_order(pedidos, customer_id, order_date, revenue,
+                               data_analise, recency_bins = 3)
+rfm_3faixas$threshold
+```
+
+As linhas 4 e 5 da recência ficaram vazias (`NA`), porque agora ela tem só três faixas. Se fizer isso, lembre-se de **ajustar as regras dos segmentos**: uma regra que pede R = 5 nunca vai encontrar ninguém.
+
+> **Moral da história: sempre anote a versão do pacote no seu relatório.** A mesma análise, rodada em versões diferentes, pode mudar quem é "Campeão". É por isso que este post começa com `packageVersion("rfm")`.
+
+Um aviso honesto: o site do pacote informa que o `{rfm}` está em **modo de manutenção**, recebendo apenas correções, e que um pacote sucessor está em desenvolvimento. Pode usar com tranquilidade, mas fique de olho nas novidades.
+
+## 🎁 Bônus: um relatório pronto para o gestor
+
+Se você precisa entregar o resultado para alguém que não usa R, o pacote gera um **relatório HTML completo** com uma única função (ela exige os pacotes `DT`, `rmarkdown` e `rmdformats`):
+
+```{r eval=FALSE}
+rfm_create_report(rfm_resultado, segmentos,
+                  folder_name = "relatorio-rfm",
+                  file_name   = "relatorio-rfm")
+```
+
+E, para explorar os dados com cliques em vez de código, existe até um aplicativo Shiny: `rfm_launch_app()`.
+
+## ⚠️ Cuidados antes de sair segmentando
+
+| Cuidado | Por quê |
+|------------------------------------|------------------------------------|
+| O RFM olha o retrovisor | Ele descreve o passado; não prevê o futuro. Para prever, use um modelo (como a regressão logística) |
+| Sazonalidade | Os presenteadores de Natal pareceram "quase dormindo", mas voltam todo dezembro |
+| Compras naturalmente raras | Em imóveis, carros ou formaturas, a frequência quase não varia e a letra F perde o sentido |
+| A data da foto importa | Mudar a `analysis_date` ou a janela de histórico muda todas as notas |
+| As notas são relativas à sua base | Um "Campeão" de uma loja pequena pode ser um cliente médio de outra |
+| Devoluções e estornos | Podem gerar receita negativa; a versão 0.5.1 passou a mostrá-la nos gráficos, então trate antes |
+
+## 🎯 Em resumo:
+
+| Etapa | O que fizemos | Função no `{rfm}` |
+|------------------------|------------------------|------------------------|
+| Preparar | Uma linha por pedido: cliente, data e valor | (seus dados) |
+| Pontuar | Recência, frequência e valor viram notas de 1 a 5 | `rfm_table_order()` |
+| Explorar | Mapa de calor, distribuição de pedidos, histogramas | `rfm_plot_heatmap()`, `rfm_plot_order_dist()`, `rfm_plot_histogram()` |
+| Segmentar | Regras de notas viram segmentos com nome | `rfm_segment()` |
+| Resumir | Clientes, pedidos, receita e ticket por segmento | `rfm_segment_summary()`, `rfm_plot_revenue_dist()` |
+| Agir | Orçamento e oferta diferentes para cada segmento | (decisão de negócio + teste A/B) |
+
+1.  RFM responde a três perguntas: **há quanto tempo**, **quantas vezes** e **quanto**.
+2.  Na recência, **menos dias é melhor**, por isso a nota é invertida.
+3.  As regras dos segmentos se sobrepõem, e **a primeira que servir vence**: a ordem é uma decisão de negócio.
+4.  Na Café do Cerrado, **6,8% dos clientes (os Campeões) trouxeram 28% da receita**.
+5.  Concentrar o orçamento por segmento quase **dobrou a receita extra** da campanha (com taxas hipotéticas, que precisam ser testadas).
+6.  O RFM não enxerga sazonalidade nem prevê o futuro: o conhecimento do negócio continua indispensável.
+
+Quer praticar? O `{rfm}` traz os dados `rfm_data_orders`, com 4.906 pedidos de 995 clientes. Rode `rfm_table_order(rfm_data_orders, customer_id, order_date, revenue, as.Date("2006-12-31"))`, aplique os mesmos segmentos e confira: você deve encontrar 341 Potenciais Fiéis e 35 Campeões. O código completo deste post está no arquivo `codigo.R`, na pasta do post.
+
+E aquela pergunta do começo? A dona da Café do Cerrado não vai mandar cupom para todo mundo. Ela vai mandar um mimo para os 68 Campeões, ligar para os 85 clientes valiosos que sumiram e, em janeiro, testar se a estratégia funcionou. Três perguntas, cinco notas e uma tabela de regras.
+
+> **Isso, para mim, é a alfabetização de dados na veia!**
+
+**Referências**
+
+- Hebbali, A. (2026). *rfm 0.5.1*. Rsquared Academy Blog. <https://blog.rsquaredacademy.com/posts/rfm-0-5-1/> (republicado no [R-bloggers](https://www.r-bloggers.com/2026/11/rfm-0-5-1/)).
+- Hebbali, A. (2026). *rfm: Recency, Frequency and Monetary Value Analysis*. Pacote R, versão 0.5.1. <https://rfm.rsquaredacademy.com/> · <https://cran.r-project.org/package=rfm>
+- Blattberg, R. C., Kim, B.-D., & Neslin, S. A. (2008). RFM Analysis. In *Database Marketing* (cap. 12). Springer. <https://doi.org/10.1007/978-0-387-72579-6_12>
+
+EDA \| TESTE T \| ENQUETES \| ANOVA \| MODELOS DE REGRESSÃO \| ANÁLISE FATORIAL \| MODELAGEM DE EQUAÇÕES ESTRUTURAIS \| TRI \| RASCH MODELS \| MACHINE LEARNING
+
+![](images/whatsapp_logo.png){width="20" height="20"} [**Prof. Jobenil Júnior**](https://wa.me/5562992138972)
