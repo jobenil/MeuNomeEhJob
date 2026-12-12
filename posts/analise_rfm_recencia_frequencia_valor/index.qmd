@@ -2,7 +2,7 @@
 title: "Quem São Seus Melhores Clientes? Análise RFM no R em 15 Minutos"
 description: "Recência, Frequência e Valor Monetário explicados com dois anos de pedidos simulados de uma loja de cafés: calcule os escores com o pacote {rfm} 0.5.1, dê nome aos segmentos, descubra onde está o dinheiro e planeje a campanha de Natal."
 author: "Jobenil Júnior"
-date: "2026-12-19"
+date: "2026-12-12"
 execute:
   warning: false
   message: false
