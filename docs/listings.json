@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/series_temporais_arima_previsao_de_vendas/index.html",
       "/posts/analise_rfm_recencia_frequencia_valor/index.html",
       "/posts/analise_cesta_de_compras_apriori/index.html",
       "/posts/kmeans_segmentacao_de_mercado/index.html",
