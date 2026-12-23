@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/modelagem_uplift_frete_de_natal/index.html",
       "/posts/series_temporais_arima_previsao_de_vendas/index.html",
       "/posts/analise_rfm_recencia_frequencia_valor/index.html",
       "/posts/analise_cesta_de_compras_apriori/index.html",

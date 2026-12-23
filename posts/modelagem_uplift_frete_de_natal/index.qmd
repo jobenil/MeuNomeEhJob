@@ -1,0 +1,564 @@
+---
+title: "Quem Merece o Último Frete Expresso do Natal? Modelagem de Uplift no Python"
+description: "Prever quem vai comprar não é o mesmo que saber em quem a sua ação faz diferença. Com 20 mil clientes simulados de uma loja de cafés, entenda persuadíveis, certos, perdidos e 'cães adormecidos', estime o uplift com T-learner, S-learner e transformação de classe no scikit-learn e avalie com a curva Qini."
+author: "Jobenil Júnior"
+date: "2026-12-26"
+execute:
+  warning: false
+  message: false
+categories: [python, modelagem de uplift, inferência causal, teste a/b, scikit-learn, scikit-uplift, marketing analytics, varejo, alfabetização de dados, data literacy]
+image: "images/the_last_delivery.png"
+---
+
+Dia 23 de dezembro, fim de tarde. A dona da **Café do Cerrado**, a lojinha virtual de cafés especiais de Goiás que já apareceu nos posts de [Análise RFM](../analise_rfm_recencia_frequencia_valor/index.qmd) e de [previsão de vendas com ARIMA](../series_temporais_arima_previsao_de_vendas/index.qmd), me mandou uma mensagem: *"Professor, a transportadora me deu as últimas vagas de frete expresso que ainda chegam antes do Natal. São poucas. Tenho na tela a Ana, de Palmas, que pelo frete comum não recebe o café a tempo, e o Bruno, aqui de Goiânia, que compra todo Natal. Para quem eu ofereço o frete expresso grátis?"*
+
+A pergunta parece simples, mas tem três respostas possíveis, e só uma delas é boa:
+
+> **Você daria o frete grátis para quem tem mais chance de comprar, para quem tem menos chance, ou para quem só vai comprar *por causa* do frete?**
+
+![](images/capa_uplift.png){fig-align="center" width="100%"}
+
+> **Inspiração:** este post nasceu da leitura do artigo [*"The Last Delivery Slot Before Christmas"*](https://www.linkedin.com/pulse/last-delivery-slot-before-christmas-iain-brown-phd-uwfee/), de **Iain Brown, PhD** (LinkedIn, dezembro de 2026). A história da van e os números do teste A/B da seção sobre interferência são dele; a loja, os dados simulados e os modelos são nossos.
+
+## 🧸 Imagine assim:
+
+Está começando a chover e você tem **um único guarda-chuva** para emprestar. Na sua frente estão três pessoas:
+
+- uma que já está dentro do shopping e vai ficar lá até a chuva passar;
+- uma que vai sair na chuva de qualquer jeito, mas está de capa e galocha;
+- uma que vai atravessar o estacionamento de roupa social a caminho de uma entrevista de emprego.
+
+A pergunta *"quem vai se molhar?"* não ajuda muito. A pergunta certa é: **"quem deixa de se molhar *porque* recebeu o guarda-chuva?"** O guarda-chuva só faz diferença para a terceira pessoa.
+
+Cupom, desconto, ligação do vendedor e frete grátis funcionam igual. A **modelagem de uplift** (ou *modelagem de efeito incremental*) é o conjunto de técnicas que tenta responder exatamente essa pergunta: **em quem a minha ação muda o resultado, e em quanto?**
+
+## 🚚 A lição da van: risco não é ganho
+
+O artigo de Iain Brown começa com a seguinte cena: Num centro de distribuição, no dia 23 de dezembro, sobra espaço na van expressa para **um** de dois pacotes:
+
+| Pacote | Chance de chegar no Natal sem a van | Chance com a van | Ganho com a van |
+|-----------------|:-----------------:|:-----------------:|:-----------------:|
+| Longa distância | 20% | 30% | **+10 pontos** |
+| Local | 60% | 90% | **+30 pontos** |
+
+O despachante experiente pôs o pacote local na van. Um agente de IA, instruído a *"priorizar o pedido de maior risco"*, escolheria o pacote de longa distância, afinal ele tem só 20% de chance. Resultado: a empresa troca um ganho de 30 pontos por um ganho de 10.
+
+> **A pergunta certa não é "quem está pior?", e sim "onde a minha ação muda mais o resultado?". Risco não é ganho.**
+
+## 🧭 Os quatro tipos de cliente
+
+Quando a ação é um cupom de frete grátis, cada cliente cai em um de quatro grupos, conforme compraria (ou não) **sem** e **com** o cupom. A literatura de marketing (Radcliffe & Surry, 2011) batizou os grupos assim:
+
+|   | **Sem cupom: não compra** | **Sem cupom: compra** |
+|------------------------|------------------------|------------------------|
+| **Com cupom: compra** | 🟦 **Persuadíveis**: a Ana, de Palmas. O frete comum não chega a tempo; com o expresso grátis, ela compra. **Mande o cupom.** | 🟧 **Certos** (*sure things*): o Bruno, de Goiânia. Compra todo Natal. O cupom vira desconto dado de graça. |
+| **Com cupom: não compra** | ⬜ **Perdidos** (*lost causes*): o cliente que não compra há dois anos. Nem com cupom. Vaga desperdiçada. | 🟥 **Cães adormecidos** (*sleeping dogs*): quem já recebeu e-mail demais. Mais uma mensagem e ele desiste (ou se descadastra). **Não mexa.** |
+
+Só um dos quatro grupos dá retorno. E aqui está a pegadinha: um modelo que prevê **quem vai comprar** coloca no topo da lista os **certos**, e uma regra que prioriza **quem corre mais risco de não comprar** enche a lista de **perdidos**. Nenhum dos dois procura os persuadíveis.
+
+## 🧪 Por que precisamos de um experimento
+
+O problema é que **nunca vemos o mesmo cliente nos dois mundos**. Ou a Ana recebeu o cupom, ou não recebeu. É o chamado *problema fundamental da inferência causal*. Por isso o uplift não se aprende com dados "do dia a dia": ele precisa de um **experimento**, em que um sorteio decide quem recebe a ação (grupo tratamento) e quem não recebe (grupo controle), exatamente como num [teste A/B](../teste_ab_significancia_e_tamanho_do_efeito/index.qmd).
+
+Com o sorteio, os dois grupos são parecidos em tudo, menos no cupom. Então, para clientes com as mesmas características $x$, podemos definir:
+
+$$
+\text{uplift}(x) = P(\text{compra} \mid \text{cupom}, x) - P(\text{compra} \mid \text{sem cupom}, x)
+$$
+
+> **Uplift é a diferença entre dois mundos: o que o cliente faz com a ação menos o que ele faria sem ela.**
+
+## ☕ Exemplo prático: o experimento da Café do Cerrado
+
+No Natal passado, a dona da loja fez o que todo bom gestor deveria fazer: **sorteou metade da base** de 20.000 clientes para receber o cupom de frete expresso grátis e acompanhou quem comprou antes do dia 25. Para cada cliente, temos:
+
+| Variável | O que é |
+|------------------------------------|------------------------------------|
+| `regiao` | Grande Goiânia, interior de Goiás ou outros estados (quanto mais longe, mais lento o frete comum) |
+| `recencia_dias` | dias desde a última compra |
+| `frequencia` | compras nos últimos 12 meses |
+| `ticket_medio` | valor médio das compras (R\$) |
+| `comprou_natal_passado` | 1 se comprou no Natal do ano anterior |
+| `emails_ultimo_mes` | quantos e-mails de marketing recebeu no último mês |
+| `cupom` | 1 se foi sorteado para receber o cupom |
+| `compra` | 1 se comprou antes do Natal |
+
+Os dados são simulados, e é isso que torna o exemplo tão didático: **nós sabemos o uplift verdadeiro de cada cliente**, coisa que nenhuma empresa sabe. Assim, dá para conferir quem acertou.
+
+```{python}
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+plt.rcParams.update({"font.size": 13, "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.titleweight": "bold", "figure.dpi": 110})
+
+def br(x, d=1):
+    """Formata número no padrão brasileiro (1.234,5)."""
+    return f"{x:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+def pct(x, d=1):
+    return br(100 * x, d) + "%"
+
+rng = np.random.default_rng(2026)
+N = 20_000
+
+# --- Características dos clientes ---
+regiao = rng.choice(["Grande Goiânia", "Interior de GO", "Outros estados"], size=N, p=[0.45, 0.30, 0.25])
+recencia = np.clip(rng.exponential(150, N).round(), 1, 730)
+frequencia = rng.poisson(2.5, N) + 1
+ticket = np.round(rng.lognormal(np.log(140), 0.35, N), 2)
+natal_passado = rng.binomial(1, np.clip(0.10 + 0.06 * frequencia, 0, 0.8))
+emails = rng.poisson(4, N)
+
+# --- Chance de comprar SEM cupom ---
+def sigmoide(z):
+    return 1 / (1 + np.exp(-z))
+
+longe = regiao != "Grande Goiânia"
+p0 = sigmoide(-2.0 + 0.40 * np.minimum(frequencia, 8) + 1.2 * natal_passado
+              - 0.006 * recencia - 0.7 * longe)
+
+# --- Efeito do cupom (uplift verdadeiro), diferente para cada cliente ---
+efeito = np.where(longe & (recencia <= 180),                       # longe e ainda ativo:
+                  np.where(regiao == "Outros estados", 0.22, 0.15), # o frete expresso faz diferença
+                  0.0)
+efeito = efeito * np.where(recencia < 90, 1.0, 0.7)                 # mais forte em quem comprou há pouco
+efeito = efeito + np.where(~longe, 0.01, 0.0)                       # perto: quase nada muda
+efeito = efeito - np.where(emails >= 7, 0.10, 0.0)                  # cansado de e-mail: o contato atrapalha
+
+p1 = np.clip(p0 + efeito, 0.005, 0.99)   # chance de comprar COM cupom
+uplift_real = p1 - p0
+
+# --- O experimento: sorteio de quem recebe o cupom ---
+cupom = rng.binomial(1, 0.5, N)
+compra = rng.binomial(1, np.where(cupom == 1, p1, p0))
+
+df = pd.DataFrame({
+    "regiao": regiao, "recencia_dias": recencia, "frequencia": frequencia,
+    "ticket_medio": ticket, "comprou_natal_passado": natal_passado,
+    "emails_ultimo_mes": emails, "cupom": cupom, "compra": compra,
+})
+
+# O "gabarito", que só existe porque os dados são simulados
+tipo = np.select([uplift_real <= -0.02, uplift_real >= 0.05, p0 >= 0.45],
+                 ["Cão adormecido", "Persuadível", "Certo"], "Perdido")
+verdade = pd.DataFrame({"p_sem_cupom": p0, "p_com_cupom": p1, "uplift_real": uplift_real, "tipo": tipo})
+
+df.head()
+```
+
+O bloco tem três partes. Primeiro, sorteamos as características de cada cliente. Depois, definimos duas probabilidades: a de comprar **sem** cupom (`p0`), que cresce com a frequência e com a compra no Natal passado e cai com a recência e a distância, e o **efeito do cupom**, que é grande para quem mora longe e comprou há pouco tempo, quase zero para quem mora perto e **negativo** para quem recebeu sete ou mais e-mails no último mês. Por fim, fazemos o sorteio do experimento (`cupom`) e geramos a compra.
+
+A tabela `verdade` é o nosso gabarito. Ela fica guardada e **não entra nos modelos**: serve só para conferir, no fim, quem escolheu melhor.
+
+### O resultado do experimento, na média
+
+```{python}
+taxas = df.groupby("cupom")["compra"].agg(["mean", "size"])
+t0, n0 = taxas.loc[0]
+t1, n1 = taxas.loc[1]
+ate = t1 - t0
+ep = np.sqrt(t1 * (1 - t1) / n1 + t0 * (1 - t0) / n0)
+ic = (ate - 1.96 * ep, ate + 1.96 * ep)
+
+pd.DataFrame({
+    "Grupo": ["Sem cupom (controle)", "Com cupom (tratamento)"],
+    "Clientes": [int(n0), int(n1)],
+    "Taxa de compra": [pct(t0), pct(t1)],
+})
+```
+
+No grupo sem cupom, `{python} pct(t0)` dos clientes compraram; no grupo com cupom, `{python} pct(t1)`. O **efeito médio** do cupom é de `{python} br(100 * ate)` pontos percentuais (IC 95%: `{python} br(100 * ic[0])` a `{python} br(100 * ic[1])`). Ou seja: de cada 100 cupons enviados, só uns `{python} br(100 * ate, 0)` geram uma compra que não aconteceria de qualquer jeito.
+
+Muito gestor pararia aqui e concluiria: *"o cupom funciona pouco"*. Mas a média esconde quem está por trás dela. Como os dados são simulados, podemos espiar o gabarito:
+
+```{python}
+resumo_tipos = (verdade.groupby("tipo")
+                .agg(clientes=("tipo", "size"),
+                     chance_sem=("p_sem_cupom", "mean"),
+                     chance_com=("p_com_cupom", "mean"),
+                     uplift=("uplift_real", "mean"))
+                .reindex(["Persuadível", "Certo", "Perdido", "Cão adormecido"]))
+resumo_tipos["% da base"] = resumo_tipos["clientes"] / N
+
+tabela_tipos = pd.DataFrame({
+    "Tipo": resumo_tipos.index,
+    "% da base": resumo_tipos["% da base"].map(pct),
+    "Chance sem cupom": resumo_tipos["chance_sem"].map(pct),
+    "Chance com cupom": resumo_tipos["chance_com"].map(pct),
+    "Uplift médio (pontos)": (100 * resumo_tipos["uplift"]).map(br),
+}).reset_index(drop=True)
+tabela_tipos
+```
+
+Agora a história muda de figura. Os **persuadíveis** são `{python} pct(resumo_tipos.loc["Persuadível", "% da base"], 0)` da base e o cupom aumenta a chance de compra deles em `{python} br(100 * resumo_tipos.loc["Persuadível", "uplift"])` pontos, em média. Os **certos** já compram com `{python} pct(resumo_tipos.loc["Certo", "chance_sem"], 0)` de chance sem cupom nenhum; os **perdidos** quase não compram, com ou sem cupom; e nos **cães adormecidos** o cupom **derruba** a chance de compra em `{python} br(-100 * resumo_tipos.loc["Cão adormecido", "uplift"])` pontos.
+
+> **Um efeito médio pequeno pode esconder um efeito enorme num grupo, nenhum efeito em outro e um efeito negativo num terceiro.**
+
+A dona da loja tem só **2.000 vagas** de frete expresso, ou seja, 10% da base. O desafio é encontrar os persuadíveis **sem olhar o gabarito**, só com as variáveis do cliente.
+
+## 🎯 O erro clássico: o modelo de resposta
+
+Vamos separar 70% dos clientes para treinar os modelos e 30% para testar. Em todos os modelos usamos o `HistGradientBoostingClassifier` do `scikit-learn`, um conjunto de árvores de decisão que lida bem com relações não lineares.
+
+```{python}
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import HistGradientBoostingClassifier
+
+X = pd.get_dummies(df.drop(columns=["cupom", "compra"]), columns=["regiao"], dtype=int)
+y = df["compra"].to_numpy()
+t = df["cupom"].to_numpy()
+
+idx_treino, idx_teste = train_test_split(
+    np.arange(N), test_size=0.3, random_state=2026,
+    stratify=df["cupom"].astype(str) + df["compra"].astype(str))
+
+X_tr, X_te = X.iloc[idx_treino], X.iloc[idx_teste]
+y_tr, y_te = y[idx_treino], y[idx_teste]
+t_tr, t_te = t[idx_treino], t[idx_teste]
+
+params = dict(max_iter=200, learning_rate=0.05, max_leaf_nodes=15,
+              min_samples_leaf=50, random_state=2026)
+
+def novo_modelo():
+    return HistGradientBoostingClassifier(**params)
+
+# Modelo de RESPOSTA: chance de comprar, aprendida com quem recebeu o cupom
+modelo_com = novo_modelo().fit(X_tr[t_tr == 1], y_tr[t_tr == 1])
+score_resposta = modelo_com.predict_proba(X_te)[:, 1]
+
+# Regra do "MAIOR RISCO": quem tem a menor chance de comprar sem cupom
+modelo_sem = novo_modelo().fit(X_tr[t_tr == 0], y_tr[t_tr == 0])
+score_risco = 1 - modelo_sem.predict_proba(X_te)[:, 1]
+```
+
+A divisão treino/teste foi estratificada pela combinação de `cupom` e `compra`, para que as quatro combinações apareçam na mesma proporção nos dois conjuntos (como no [post de churn](../regressao_logistica_previsao_de_churn/index.qmd), em que fizemos algo parecido com a variável resposta).
+
+Criamos dois "candidatos ingênuos":
+
+- o **modelo de resposta**, que ordena os clientes pela chance de comprar quando recebem o cupom. É o que a maioria das empresas faz: *"mande a oferta para quem tem mais chance de comprar"*;
+- a **regra do maior risco**, que ordena pela menor chance de comprar sem cupom. É a lógica do agente de IA da van: *"ajude primeiro quem está pior"*.
+
+Ainda vamos ver o resultado deles, mas você já pode adivinhar quem cada um vai escolher.
+
+## 🧮 Três jeitos de estimar o uplift
+
+### 1) T-learner: dois modelos (*two models*)
+
+A ideia mais direta: um modelo aprende a chance de compra **com** cupom, outro aprende **sem** cupom, e o uplift é a diferença. Repare que já treinamos os dois acima!
+
+```{python}
+uplift_T = modelo_com.predict_proba(X_te)[:, 1] - modelo_sem.predict_proba(X_te)[:, 1]
+```
+
+### 2) S-learner: um modelo só (*solo model*)
+
+Aqui um único modelo aprende com todos os clientes, e o `cupom` entra como mais uma variável. Para estimar o uplift, pedimos duas previsões para cada cliente: uma fingindo que ele recebeu o cupom e outra fingindo que não recebeu.
+
+```{python}
+modelo_S = novo_modelo().fit(X_tr.assign(cupom=t_tr), y_tr)
+uplift_S = (modelo_S.predict_proba(X_te.assign(cupom=1))[:, 1]
+            - modelo_S.predict_proba(X_te.assign(cupom=0))[:, 1])
+```
+
+### 3) Transformação de classe
+
+Um truque elegante (Jaskowski & Jaroszewicz, 2012). Criamos uma nova variável $Z$ que vale 1 quando o cliente **recebeu o cupom e comprou** ou **não recebeu e não comprou**. Com o sorteio meio a meio, dá para mostrar que:
+
+$$
+\text{uplift}(x) = 2 \cdot P(Z = 1 \mid x) - 1
+$$
+
+Então basta **um** classificador comum para $Z$.
+
+```{python}
+z_tr = y_tr * t_tr + (1 - y_tr) * (1 - t_tr)
+modelo_Z = novo_modelo().fit(X_tr, z_tr)
+uplift_CT = 2 * modelo_Z.predict_proba(X_te)[:, 1] - 1
+```
+
+| Método | Como funciona | Vantagem | Cuidado |
+|------------------|------------------|------------------|------------------|
+| **T-learner** | Dois modelos (com e sem cupom); uplift = diferença | Simples de entender e de explicar | Os erros dos dois modelos se somam; cada um vê só metade dos dados |
+| **S-learner** | Um modelo com o cupom como variável | Usa todos os dados de uma vez | Se o efeito do cupom for fraco, as árvores podem ignorá-lo |
+| **Transformação de classe** | Um classificador para a variável $Z$ | Um único modelo, olhando direto para o uplift | A fórmula exige tratamento sorteado meio a meio (ou uma correção de pesos) |
+
+## 📈 Uplift por decil e curva Qini. O modelo de uplift é bom? 
+
+No dia a dia não existe "acurácia" de uplift, porque nunca vemos o uplift de um cliente. O que dá para fazer é avaliar **grupos**: ordenamos os clientes do teste pelo uplift estimado, cortamos em 10 fatias (decis) e, em cada fatia, comparamos a taxa de compra de quem recebeu e de quem não recebeu o cupom. Como o cupom foi sorteado, essa diferença é uma estimativa honesta do uplift daquela fatia.
+
+```{python}
+teste = pd.DataFrame({"compra": y_te, "cupom": t_te, "uplift_T": uplift_T,
+                      "uplift_real": verdade["uplift_real"].to_numpy()[idx_teste]})
+teste["decil"] = pd.qcut(teste["uplift_T"].rank(method="first", ascending=False), 10, labels=range(1, 11))
+
+por_decil = teste.groupby("decil", observed=True).apply(
+    lambda g: pd.Series({
+        "observado": g.loc[g.cupom == 1, "compra"].mean() - g.loc[g.cupom == 0, "compra"].mean(),
+        "real": g["uplift_real"].mean(),
+    }), include_groups=False)
+
+fig, ax = plt.subplots(figsize=(9, 4.8))
+ax.bar(por_decil.index.astype(int), 100 * por_decil["observado"], color="#257de0",
+       width=0.7, label="Uplift observado no teste (com cupom − sem cupom)")
+ax.plot(por_decil.index.astype(int), 100 * por_decil["real"], "o", color="#191919",
+        markersize=8, label="Uplift verdadeiro (gabarito da simulação)")
+ax.axhline(0, color="#666666", linewidth=1)
+ax.set_xticks(range(1, 11))
+ax.set_xlabel("Decil do uplift estimado pelo T-learner (1 = maior uplift)")
+ax.set_ylabel("Uplift (pontos percentuais)")
+ax.set_title("Os primeiros decis concentram o efeito do cupom")
+ax.grid(axis="y", alpha=0.3)
+ax.legend(frameon=False, fontsize=11, loc="upper right")
+plt.tight_layout()
+plt.show()
+```
+
+O gráfico mostra o que um bom modelo de uplift deve fazer: no **primeiro decil**, o cupom aumenta a taxa de compra em `{python} br(100 * por_decil.loc[1, "observado"])` pontos (o gabarito diz `{python} br(100 * por_decil.loc[1, "real"])`); a partir do meio da lista, o efeito some, e no **último decil** ele fica negativo: é ali que o modelo colocou os cães adormecidos. Repare que as barras oscilam em torno dos pontos pretos: no último decil, o efeito observado foi de `{python} br(100 * por_decil.loc[10, "observado"])` pontos, enquanto o gabarito diz `{python} br(100 * por_decil.loc[10, "real"])`. Cada decil tem só 600 clientes (uns 300 em cada grupo), e a diferença entre duas taxas é uma medida barulhenta. **Olhe para o padrão, não para cada barra.**
+
+### A curva Qini
+
+A **curva Qini** resume essa ordenação numa linha. Percorremos a lista do maior para o menor uplift estimado e, a cada cliente, perguntamos: *"se eu mandasse o cupom para todos até aqui, quantas compras a mais eu teria?"*. A conta usa as compras do grupo tratado menos as do controle, corrigidas pelo tamanho de cada grupo:
+
+$$
+Q(k) = Y_T(k) - Y_C(k) \cdot \frac{N_T(k)}{N_C(k)}
+$$
+
+em que $Y_T(k)$ e $Y_C(k)$ são as compras de tratados e de controles entre os $k$ primeiros clientes da lista, e $N_T(k)$ e $N_C(k)$ são quantos tratados e controles há entre eles.
+
+```{python}
+def curva_qini(y, t, score):
+    ordem = np.argsort(-score, kind="stable")
+    y, t = y[ordem], t[ordem]
+    n_t, n_c = np.cumsum(t), np.cumsum(1 - t)
+    y_t, y_c = np.cumsum(y * t), np.cumsum(y * (1 - t))
+    q = y_t - np.divide(y_c * n_t, n_c, out=np.zeros(len(y)), where=n_c > 0)
+    fracao = np.arange(1, len(y) + 1) / len(y)
+    return np.r_[0, fracao], np.r_[0, q]
+
+def area_qini(fracao, q):
+    """Área entre a curva e a reta do sorteio aleatório."""
+    return np.trapezoid(q - fracao * q[-1], fracao)
+
+uplift_oraculo = teste["uplift_real"].to_numpy()
+
+candidatos = {
+    "Oráculo (gabarito)": (uplift_oraculo, "#191919", "--"),
+    "S-learner": (uplift_S, "#00b894", "-"),
+    "T-learner": (uplift_T, "#257de0", "-"),
+    "Transformação de classe": (uplift_CT, "#6a4ce2", "-"),
+    "Modelo de resposta": (score_resposta, "#f47230", "-"),
+    "Maior risco": (score_risco, "#ec4647", "-"),
+}
+
+fig, ax = plt.subplots(figsize=(9, 5.5))
+areas = {}
+for nome, (score, cor, estilo) in candidatos.items():
+    fr, q = curva_qini(y_te, t_te, score)
+    areas[nome] = area_qini(fr, q)
+    ax.plot(100 * fr, q, color=cor, linestyle=estilo, linewidth=2, label=nome)
+ax.plot([0, 100], [0, q[-1]], color="#8c8c8c", linewidth=1.5, linestyle=":", label="Sorteio aleatório")
+ax.axvline(10, color="#666666", linewidth=1, alpha=0.6)
+ax.text(10.8, ax.get_ylim()[0] + 5, "2.000 vagas\n(10% da base)", fontsize=10, color="#666666")
+ax.set_xlabel("% de clientes que recebem o cupom (em ordem do score)")
+ax.set_ylabel("Compras a mais no conjunto de teste")
+ax.set_title("Curva Qini: quanto mais alto, melhor a ordem")
+ax.grid(alpha=0.3)
+ax.legend(frameon=False, fontsize=10, loc="lower right")
+plt.tight_layout()
+plt.show()
+
+qini_rel = {nome: areas[nome] / areas["Oráculo (gabarito)"] for nome in areas}
+pd.DataFrame({"Estratégia": list(qini_rel),
+              "Área Qini (% da do oráculo)": [pct(v, 0) for v in qini_rel.values()]})
+```
+
+Como ler a curva: todas as linhas começam em zero (ninguém recebeu cupom) e terminam no mesmo ponto (todos receberam). O que muda é o **caminho**. A linha pontilhada cinza é o sorteio aleatório: cada cliente da lista vale, em média, o mesmo que qualquer outro. Uma boa ordenação **sobe rápido** no começo, porque põe os persuadíveis na frente, e **desce no final**, porque deixa os cães adormecidos para o fim.
+
+Os três modelos de uplift ficam bem acima da reta aleatória: o S-learner alcança `{python} pct(qini_rel["S-learner"], 0)` da área do oráculo, o T-learner `{python} pct(qini_rel["T-learner"], 0)` e a transformação de classe `{python} pct(qini_rel["Transformação de classe"], 0)`. O modelo de resposta fica em `{python} pct(qini_rel["Modelo de resposta"], 0)`, e a regra do maior risco em apenas `{python} pct(qini_rel["Maior risco"], 0)`. Repare na linha vermelha: no começo da lista, justamente onde estão as 2.000 vagas, ela fica **abaixo do sorteio aleatório**.
+
+> **Uma boa lista de uplift não é a que acerta quem compra; é a que põe primeiro quem só compra por causa da ação.**
+
+## 💰 Gastando as 2.000 vagas: quem ganha?
+
+Hora da decisão. Cada estratégia escolhe os 10% do conjunto de teste com o maior score, e projetamos o resultado para as 2.000 vagas da base inteira. Como temos o gabarito, podemos somar o **uplift verdadeiro** dos escolhidos: isso dá o número esperado de compras que só acontecem por causa do frete.
+
+```{python}
+k = int(0.10 * len(idx_teste))
+escala = 2000 / k
+ticket_te = df["ticket_medio"].to_numpy()[idx_teste]
+tipo_te = verdade["tipo"].to_numpy()[idx_teste]
+
+estrategias = {
+    "Sorteio aleatório": np.random.default_rng(2026).random(len(idx_teste)),
+    "Maior risco": score_risco,
+    "Modelo de resposta": score_resposta,
+    "Transformação de classe": uplift_CT,
+    "T-learner": uplift_T,
+    "S-learner": uplift_S,
+    "Oráculo (gabarito)": uplift_oraculo,
+}
+
+linhas, composicao = [], {}
+for nome, score in estrategias.items():
+    escolhidos = np.argsort(-score, kind="stable")[:k]
+    linhas.append({
+        "Estratégia": nome,
+        "compras_extras": escala * uplift_oraculo[escolhidos].sum(),
+        "receita_extra": escala * (uplift_oraculo[escolhidos] * ticket_te[escolhidos]).sum(),
+    })
+    composicao[nome] = pd.Series(tipo_te[escolhidos]).value_counts(normalize=True)
+
+politicas = pd.DataFrame(linhas).set_index("Estratégia")
+composicao = pd.DataFrame(composicao).T.fillna(0)[["Persuadível", "Certo", "Perdido", "Cão adormecido"]]
+
+tabela_politicas = pd.DataFrame({
+    "Compras a mais (2.000 vagas)": politicas["compras_extras"].map(lambda v: br(v, 0)),
+    "Receita a mais (R$)": politicas["receita_extra"].map(lambda v: br(v, 0)),
+    "% de persuadíveis": composicao["Persuadível"].map(lambda v: pct(v, 0)),
+    "% de certos": composicao["Certo"].map(lambda v: pct(v, 0)),
+    "% de perdidos": composicao["Perdido"].map(lambda v: pct(v, 0)),
+})
+tabela_politicas
+```
+
+```{python}
+cores_tipo = {"Persuadível": "#257de0", "Certo": "#f47230", "Perdido": "#8c8c8c", "Cão adormecido": "#ec4647"}
+
+fig, ax = plt.subplots(figsize=(9, 5))
+esquerda = np.zeros(len(composicao))
+for tp, cor in cores_tipo.items():
+    ax.barh(composicao.index, 100 * composicao[tp], left=esquerda, color=cor,
+            edgecolor="white", linewidth=2, height=0.7, label=tp)
+    esquerda += 100 * composicao[tp].to_numpy()
+ax.invert_yaxis()
+ax.set_xlabel("% dos 2.000 clientes escolhidos")
+ax.set_title("Quem cada estratégia escolhe para o frete grátis")
+ax.legend(frameon=False, fontsize=10, ncol=4, loc="upper center", bbox_to_anchor=(0.45, -0.15))
+ax.spines["left"].set_visible(False)
+ax.tick_params(axis="y", length=0)
+plt.tight_layout()
+plt.show()
+```
+
+O gráfico conta a história inteira:
+
+- O **sorteio aleatório** gera `{python} br(politicas.loc["Sorteio aleatório", "compras_extras"], 0)` compras a mais. É a linha de base.
+- A regra do **maior risco** gera só `{python} br(politicas.loc["Maior risco", "compras_extras"], 0)`: `{python} pct(composicao.loc["Maior risco", "Perdido"], 0)` dos escolhidos são **perdidos**. É o agente da van, repetido em escala.
+- O **modelo de resposta** gera `{python} br(politicas.loc["Modelo de resposta", "compras_extras"], 0)` compras, mas gasta `{python} pct(composicao.loc["Modelo de resposta", "Certo"], 0)` das vagas com **certos**, que comprariam de qualquer jeito.
+- Os modelos de **uplift** chegam a `{python} br(politicas.loc["T-learner", "compras_extras"], 0)` (T-learner) e `{python} br(politicas.loc["S-learner", "compras_extras"], 0)` (S-learner) compras a mais, perto do teto de `{python} br(politicas.loc["Oráculo (gabarito)", "compras_extras"], 0)` que só o oráculo alcança.
+
+Com as **mesmas 2.000 vagas**, o S-learner entrega `{python} br(politicas.loc["S-learner", "compras_extras"] / politicas.loc["Modelo de resposta", "compras_extras"], 1)` vezes as compras extras do modelo de resposta, o que dá cerca de R\$ `{python} br(politicas.loc["S-learner", "receita_extra"] - politicas.loc["Modelo de resposta", "receita_extra"], 0)` a mais de receita incremental.
+
+E por que o S-learner foi melhor que o T-learner aqui? Na nossa simulação, o efeito do cupom depende de poucas variáveis (região, recência e e-mails) de um jeito bem regular. O S-learner usa **todos** os clientes num só modelo, enquanto o T-learner divide os dados em dois e soma os erros de dois modelos. Em outros dados o resultado pode se inverter, e o S-learner pode "esquecer" o tratamento quando o efeito é fraco. **Não existe método campeão: existe o que funciona melhor nos seus dados, avaliado com a curva Qini num conjunto de teste.**
+
+> **Cupom bom é cupom que muda o comportamento. O resto é desconto dado de graça.**
+
+## ⚠️ Quando o teste A/B mente
+
+Até aqui, supusemos que o cupom de um cliente não afeta a compra de outro. Mas nem sempre é assim. Retornemoa à van do artigo do Iain Brown: o espaço é **compartilhado**. O que um pedido ganha, outro perde.
+
+Imagine o piloto que ele descreve. São 100 centros de distribuição, cada um com uma vaga na van e dois pacotes (um de longa distância e um local, com as chances da tabela lá do início). Em cada centro, um sorteio entrega um pacote ao **agente de IA** e o outro ao **despachante**. O agente reserva a vaga na hora; o despachante só olha a fila na revisão seguinte, quando a vaga já foi embora.
+
+```{python}
+centros = 100
+chance = {"longe": {"sem_van": 0.20, "com_van": 0.30},
+          "perto": {"sem_van": 0.60, "com_van": 0.90}}
+
+# Antes do piloto: o despachante põe o pacote local na van
+antes = centros * (chance["longe"]["sem_van"] + chance["perto"]["com_van"])
+
+# Piloto: em metade dos centros o agente fica com o pacote de longa distância
+agente_com_longe = np.random.default_rng(2026).permutation(np.r_[np.ones(50), np.zeros(50)]).astype(bool)
+agente = np.where(agente_com_longe, chance["longe"]["com_van"], chance["perto"]["com_van"]).sum()
+despachante = np.where(agente_com_longe, chance["perto"]["sem_van"], chance["longe"]["sem_van"]).sum()
+
+# Implantação total: o agente decide tudo e escolhe sempre o pacote de maior risco
+so_agente = centros * (chance["longe"]["com_van"] + chance["perto"]["sem_van"])
+
+pd.DataFrame({
+    "Cenário": ["Antes (só despachante)", "Piloto: braço do agente", "Piloto: braço do despachante",
+                "Piloto: total", "Implantação total do agente"],
+    "Entregas esperadas no prazo": [antes, agente, despachante, agente + despachante, so_agente],
+    "Pacotes": [200, 100, 100, 200, 200],
+}).assign(**{"Taxa": lambda d: (d["Entregas esperadas no prazo"] / d["Pacotes"]).map(lambda v: pct(v, 0))})
+```
+
+O relatório do piloto diria: **o agente acerta `{python} pct(agente / 100, 0)` e o despachante `{python} pct(despachante / 100, 0)`: vitória do agente por `{python} br(agente - despachante, 0)` pontos!** Só que o total caiu de `{python} br(antes, 0)` para `{python} br(agente + despachante, 0)` entregas no prazo, e cairia para `{python} br(so_agente, 0)` se o agente assumisse tudo. O agente não "venceu": ele **tomou a vaga** do outro braço do teste. O nome técnico disso é **interferência** (ou violação da hipótese SUTVA, de que o tratamento de uma unidade não afeta as outras).
+
+| Situação | Sortear o quê? |
+|------------------------------------|------------------------------------|
+| Cada cliente decide sozinho (cupom de desconto comum) | Clientes, como fizemos na Café do Cerrado |
+| Tratamento e controle disputam o mesmo recurso (vagas, estoque, entregadores) | **Unidades inteiras**: centros de distribuição, cidades, lojas |
+| O recurso muda ao longo do dia | Janelas de tempo alternadas (*switchback*: hoje a regra A, amanhã a regra B) |
+
+No nosso exemplo, as 2.000 vagas também são um recurso compartilhado. Por isso o experimento da Café do Cerrado foi feito **antes**, no Natal passado, sem limite de vagas, e o modelo só decide quem recebe as vagas **agora**.
+
+> **Se o tratamento e o controle disputam o mesmo recurso, o teste A/B mede quem chegou primeiro, não quem é melhor.**
+
+## 🚧 Cuidados e limitações
+
+- **Sem experimento, sem uplift.** Os modelos acima só funcionam porque o cupom foi **sorteado**. Com dados de campanhas antigas, em que o gerente escolheu quem recebia, o "efeito" se mistura com o critério de escolha.
+- **Precisa de muitos dados.** O uplift é uma diferença entre duas probabilidades, e diferenças são barulhentas. Com poucos milhares de clientes, a curva Qini pode ser puro ruído.
+- **O mundo muda.** O uplift do Natal passado não é, necessariamente, o deste Natal. Repita o experimento de tempos em tempos, deixando sempre um grupo controle.
+- **Custo e capacidade entram na conta.** Aqui o limite eram 2.000 vagas. Se cada cupom tivesse um custo, o critério seria mandar o cupom enquanto o uplift multiplicado pela margem cobrir esse custo.
+- **Na vida real não existe oráculo.** Usamos o gabarito só para mostrar o quanto cada método se aproxima do ideal. Na prática, a avaliação é a curva Qini e o uplift por decil no conjunto de teste.
+
+## 🔧 Para ir além: o pacote `scikit-uplift`
+
+Fizemos tudo "na mão" para entender o que acontece por dentro. Para o dia a dia, o pacote [`scikit-uplift`](https://www.uplift-modeling.com/) traz os mesmos métodos prontos (`SoloModel`, `TwoModels`, `ClassTransformation`) e métricas como o coeficiente Qini normalizado (`qini_auc_score`). Vamos conferir se ele chega ao mesmo T-learner:
+
+```{python}
+from sklift.models import TwoModels
+from sklift.metrics import qini_auc_score, uplift_at_k
+
+tm = TwoModels(estimator_trmnt=novo_modelo(), estimator_ctrl=novo_modelo(), method="vanilla")
+tm.fit(X_tr, y_tr, t_tr)
+uplift_sklift = tm.predict(X_te)
+
+diferenca_max = np.abs(uplift_sklift - uplift_T).max()
+
+pd.DataFrame({
+    "Estratégia": ["S-learner", "T-learner", "Transformação de classe", "Modelo de resposta", "Maior risco"],
+    "Coeficiente Qini (sklift)": [br(qini_auc_score(y_te, s, t_te), 3)
+                                  for s in [uplift_S, uplift_T, uplift_CT, score_resposta, score_risco]],
+    "Uplift observado no top 10% (pontos)": [br(100 * uplift_at_k(y_te, s, t_te, strategy="overall", k=0.1))
+                                             for s in [uplift_S, uplift_T, uplift_CT, score_resposta, score_risco]],
+})
+```
+
+A maior diferença entre o uplift do `TwoModels` e o do nosso T-learner é `{python} br(diferenca_max, 3)`: os dois são o mesmo modelo. O coeficiente Qini do pacote é normalizado (1 seria a ordenação perfeita e 0, o sorteio) e confirma a ordem que vimos na curva. Não se assuste com valores tão pequenos: a "ordenação perfeita" do pacote supõe que saberíamos de antemão quem compra, algo impossível. O que importa é a **comparação** entre as estratégias. Já a última coluna mede, só com os dados observados, quanto o cupom aumentou a compra entre os 10% primeiros de cada lista.
+
+Para quem quiser ir mais longe, o pacote [`EconML`](https://econml.azurewebsites.net/), da Microsoft, traz o **X-learner** (Künzel et al., 2019) e as **florestas causais**, que também estimam intervalos de confiança para o efeito de cada cliente.
+
+## 🧩 Resumo didático
+
+| Pergunta | Ferramenta | O que ela escolhe |
+|------------------------|------------------------|------------------------|
+| Quem tem mais chance de comprar? | Modelo de resposta | Os **certos** (desconto desperdiçado) |
+| Quem está em maior risco? | Regra do maior risco | Os **perdidos** (vaga desperdiçada) |
+| Em quem a ação muda o resultado? | **Modelo de uplift** (T-learner, S-learner, transformação de classe) | Os **persuadíveis** |
+| O modelo de uplift é bom? | Uplift por decil, curva Qini, coeficiente Qini | Uma lista que sobe rápido e desce no fim |
+| O teste A/B é confiável? | Sorteio de unidades inteiras ou *switchback* quando há recurso compartilhado | Evita a interferência |
+
+Voltando à pergunta do início: o frete expresso vai para a **Ana**, de Palmas. O Bruno compra de qualquer jeito, e o cliente sumido há dois anos não volta por causa de um frete. O modelo de uplift não procura quem vai comprar nem quem está em risco: ele procura **quem muda de ideia por causa da sua ação**. Isso, para mim, é a alfabetização de dados na veia! 😄
+
+> **Prever o comportamento é útil. Prever o efeito da sua ação sobre o comportamento é o que paga a conta.**
+
+Feliz Natal e um 2027 cheio de decisões guiadas por dados! 🎄☕
+
+## 📖 Referências
+
+- Brown, I. (2026). *The Last Delivery Slot Before Christmas*. LinkedIn. <https://www.linkedin.com/pulse/last-delivery-slot-before-christmas-iain-brown-phd-uwfee/>
+- Gutierrez, P., & Gérardy, J.-Y. (2017). Causal inference and uplift modelling: A review of the literature. *Proceedings of Machine Learning Research*, 67, 1–13. <https://proceedings.mlr.press/v67/gutierrez17a.html>
+- Radcliffe, N. J., & Surry, P. D. (2011). *Real-world uplift modelling with significance-based uplift trees*. Stochastic Solutions, White Paper.
+- Jaskowski, M., & Jaroszewicz, S. (2012). Uplift modeling for clinical trial data. *ICML 2012 Workshop on Clinical Data Analysis*.
+- Künzel, S. R., Sekhon, J. S., Bickel, P. J., & Yu, B. (2019). Metalearners for estimating heterogeneous treatment effects using machine learning. *PNAS*, 116(10), 4156–4165.
+- Kohavi, R., Tang, D., & Xu, Y. (2020). *Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing*. Cambridge University Press. (Cap. 22, sobre interferência entre variantes.)
+- Pedregosa, F. et al. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830.
+- scikit-uplift: documentação. <https://www.uplift-modeling.com/>
+
+EDA \| TESTE T \| ENQUETES \| ANOVA \| MODELOS DE REGRESSÃO \| ANÁLISE FATORIAL \| MODELAGEM DE EQUAÇÕES ESTRUTURAIS \| TRI \| RASCH MODELS \| MACHINE LEARNING
+
+![](images/whatsapp_logo.png){width="20" height="20"} [**Prof. Jobenil Júnior**](https://wa.me/5562992138972)

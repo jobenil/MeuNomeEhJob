@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -40,14 +40,15 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-listing/quarto-listing.js"></script>
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a5a41e6a67f4ce0b8799e496220e48a6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-b1598a5bb0547ad89b79bf5a012d9f36.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -97,12 +98,6 @@ ul.task-list li input[type="checkbox"] {
       window['quarto-listing-loaded']();
     }
   });
-
-  window.addEventListener('hashchange',() => {
-    if (window['quarto-listing-loaded']) {
-      window['quarto-listing-loaded']();
-    }
-  })
   </script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
@@ -137,17 +132,17 @@ window.Quarto = {
 
 <link rel="stylesheet" href="styles.css">
 <meta property="og:title" content="Posts">
-<meta property="og:image" content="https://jobenil.github.io/MeuNomeEhJob/posts/series_temporais_arima_previsao_de_vendas/images/series_temporais_vendas.png">
+<meta property="og:image" content="https://jobenil.github.io/MeuNomeEhJob/posts/modelagem_uplift_frete_de_natal/images/the_last_delivery.png">
 <meta property="og:site_name" content="Posts">
 <meta property="og:image:height" content="1024">
 <meta property="og:image:width" content="1536">
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top quarto-banner">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="./index.html" class="navbar-brand navbar-brand-logo">
@@ -158,8 +153,7 @@ window.Quarto = {
     <span class="navbar-title">Posts</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -182,6 +176,7 @@ window.Quarto = {
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -207,9 +202,9 @@ window.Quarto = {
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(18)</span></div><div class="category" data-category="YWdlbnRlcyUyMGludGVsaWdlbnRlcw==">agentes inteligentes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9z">alfabetização de dados <span class="quarto-category-count">(18)</span></div><div class="category" data-category="YW4lQzMlQTFsaXNlJTIwbXVsdGl2YXJpYWRh">análise multivariada <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YW5vdmE=">anova <span class="quarto-category-count">(2)</span></div><div class="category" data-category="YXByaW9yaQ==">apriori <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YXJpbWE=">arima <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YXJ1bGVz">arules <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YXJ1bGVzdml6">arulesviz <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2VzdGElMjBkZSUyMGNvbXByYXM=">cesta de compras <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2h1cm4=">churn <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2x1c3Rlcml6YSVDMyVBNyVDMyVBM28=">clusterização <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y3Jt">crm <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGF0YSUyMGxpdGVyYWN5">data literacy <span class="quarto-category-count">(18)</span></div><div class="category" data-category="ZGluJUMzJUEybWljYSUyMG4lQzMlQTNvLWxpbmVhcg==">dinâmica não-linear <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZWxhc3RpY2lkYWRlJTIwZGUlMjBwcmUlQzMlQTdv">elasticidade de preço <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZXF1YSVDMyVBNyVDMyVCNWVzJTIwZGlmZXJlbmNpYWlz">equações diferenciais <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZXNjYWxhJTIwbGlrZXJ0">escala likert <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZXN0YXQlQzMlQURzdGljYQ==">estatística <span class="quarto-category-count">(7)</span></div><div class="category" data-category="ZXRhLXF1YWRyYWRv">eta-quadrado <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Zm9yZWNhc3Q=">forecast <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZnJlcXUlQzMlQUFuY2lh">frequência <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Z2dwbG90Mg==">ggplot2 <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Z2xt">glm <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Z3RzdW1tYXJ5">gtsummary <span class="quarto-category-count">(3)</span></div><div class="category" data-category="aW50ZWxpZ2VuY2lhJTIwYXJ0aWZpY2lhbA==">inteligencia artificial <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ay1tZWFucw==">k-means <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWFjaGluZSUyMGxlYXJuaW5n">machine learning <span class="quarto-category-count">(3)</span></div><div class="category" data-category="bWFya2V0aW5nJTIwYW5hbHl0aWNz">marketing analytics <span class="quarto-category-count">(11)</span></div><div class="category" data-category="bSVDMyVBRGRpYSUyMHBhZ2E=">mídia paga <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bm5ldA==">nnet <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cGNh">pca <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHJldmlzJUMzJUEzbw==">previsão <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHJpY2luZw==">pricing <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHNpY29tZXRyaWE=">psicometria <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHVibGljYSVDMyVBNyVDMyVBM28lMjBjaWVudCVDMyVBRGZpY2E=">publicação científica <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHl0aG9u">python <span class="quarto-category-count">(7)</span></div><div class="category" data-category="ci1jb2Rl">r-code <span class="quarto-category-count">(11)</span></div><div class="category" data-category="cmVjJUMzJUFBbmNpYQ==">recência <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVncmFzJTIwZGUlMjBhc3NvY2lhJUMzJUE3JUMzJUEzbw==">regras de associação <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVncmVzcyVDMyVBM28lMjBsb2clQzMlQURzdGljYQ==">regressão logística <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVncmVzcyVDMyVBM28lMjBsb2clQzMlQURzdGljYSUyMG11bHRpbm9taWFs">regressão logística multinomial <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmZt">rfm <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2FyaW1h">sarima <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2F6b25hbGlkYWRl">sazonalidade <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2VnbWVudGElQzMlQTclQzMlQTNvJTIwZGUlMjBjbGllbnRlcw==">segmentação de clientes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2VnbWVudGElQzMlQTclQzMlQTNvJTIwZGUlMjBtZXJjYWRv">segmentação de mercado <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cyVDMyVBOXJpZXMlMjB0ZW1wb3JhaXM=">séries temporais <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2ltdWxhJUMzJUE3JUMzJUEzbyUyMGRlJTIwbW9udGUlMjBjYXJsbw==">simulação de monte carlo <span class="quarto-category-count">(2)</span></div><div class="category" data-category="c3RhdHNtb2RlbHM=">statsmodels <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGFiZWxhcw==">tabelas <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGFtYW5obyUyMGRvJTIwZWZlaXRv">tamanho do efeito <span class="quarto-category-count">(2)</span></div><div class="category" data-category="dGVuZCVDMyVBQW5jaWE=">tendência <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGU=">teste <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUlMjBhJTJGYg==">teste a/b <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUlMjBhJTJGYiUyRm4=">teste a/b/n <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dmFsb3IlMjBkZSUyMHA=">valor de p <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dmFsb3IlMjBtb25ldCVDMyVBMXJpbw==">valor monetário <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dmFyZWpv">varejo <span class="quarto-category-count">(3)</span></div></div></div>
+    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(19)</span></div><div class="category" data-category="YWdlbnRlcyUyMGludGVsaWdlbnRlcw==">agentes inteligentes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9z">alfabetização de dados <span class="quarto-category-count">(19)</span></div><div class="category" data-category="YW4lQzMlQTFsaXNlJTIwbXVsdGl2YXJpYWRh">análise multivariada <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YW5vdmE=">anova <span class="quarto-category-count">(2)</span></div><div class="category" data-category="YXByaW9yaQ==">apriori <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YXJpbWE=">arima <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YXJ1bGVz">arules <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YXJ1bGVzdml6">arulesviz <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2VzdGElMjBkZSUyMGNvbXByYXM=">cesta de compras <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2h1cm4=">churn <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2x1c3Rlcml6YSVDMyVBNyVDMyVBM28=">clusterização <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y3Jt">crm <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGF0YSUyMGxpdGVyYWN5">data literacy <span class="quarto-category-count">(19)</span></div><div class="category" data-category="ZGluJUMzJUEybWljYSUyMG4lQzMlQTNvLWxpbmVhcg==">dinâmica não-linear <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZWxhc3RpY2lkYWRlJTIwZGUlMjBwcmUlQzMlQTdv">elasticidade de preço <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZXF1YSVDMyVBNyVDMyVCNWVzJTIwZGlmZXJlbmNpYWlz">equações diferenciais <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZXNjYWxhJTIwbGlrZXJ0">escala likert <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZXN0YXQlQzMlQURzdGljYQ==">estatística <span class="quarto-category-count">(7)</span></div><div class="category" data-category="ZXRhLXF1YWRyYWRv">eta-quadrado <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Zm9yZWNhc3Q=">forecast <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZnJlcXUlQzMlQUFuY2lh">frequência <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Z2dwbG90Mg==">ggplot2 <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Z2xt">glm <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Z3RzdW1tYXJ5">gtsummary <span class="quarto-category-count">(3)</span></div><div class="category" data-category="aW5mZXIlQzMlQUFuY2lhJTIwY2F1c2Fs">inferência causal <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aW50ZWxpZ2VuY2lhJTIwYXJ0aWZpY2lhbA==">inteligencia artificial <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ay1tZWFucw==">k-means <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWFjaGluZSUyMGxlYXJuaW5n">machine learning <span class="quarto-category-count">(3)</span></div><div class="category" data-category="bWFya2V0aW5nJTIwYW5hbHl0aWNz">marketing analytics <span class="quarto-category-count">(12)</span></div><div class="category" data-category="bSVDMyVBRGRpYSUyMHBhZ2E=">mídia paga <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bW9kZWxhZ2VtJTIwZGUlMjB1cGxpZnQ=">modelagem de uplift <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bm5ldA==">nnet <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cGNh">pca <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHJldmlzJUMzJUEzbw==">previsão <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHJpY2luZw==">pricing <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHNpY29tZXRyaWE=">psicometria <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHVibGljYSVDMyVBNyVDMyVBM28lMjBjaWVudCVDMyVBRGZpY2E=">publicação científica <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHl0aG9u">python <span class="quarto-category-count">(8)</span></div><div class="category" data-category="ci1jb2Rl">r-code <span class="quarto-category-count">(11)</span></div><div class="category" data-category="cmVjJUMzJUFBbmNpYQ==">recência <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVncmFzJTIwZGUlMjBhc3NvY2lhJUMzJUE3JUMzJUEzbw==">regras de associação <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVncmVzcyVDMyVBM28lMjBsb2clQzMlQURzdGljYQ==">regressão logística <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVncmVzcyVDMyVBM28lMjBsb2clQzMlQURzdGljYSUyMG11bHRpbm9taWFs">regressão logística multinomial <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmZt">rfm <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2FyaW1h">sarima <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2F6b25hbGlkYWRl">sazonalidade <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2Npa2l0LWxlYXJu">scikit-learn <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2Npa2l0LXVwbGlmdA==">scikit-uplift <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2VnbWVudGElQzMlQTclQzMlQTNvJTIwZGUlMjBjbGllbnRlcw==">segmentação de clientes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2VnbWVudGElQzMlQTclQzMlQTNvJTIwZGUlMjBtZXJjYWRv">segmentação de mercado <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cyVDMyVBOXJpZXMlMjB0ZW1wb3JhaXM=">séries temporais <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2ltdWxhJUMzJUE3JUMzJUEzbyUyMGRlJTIwbW9udGUlMjBjYXJsbw==">simulação de monte carlo <span class="quarto-category-count">(2)</span></div><div class="category" data-category="c3RhdHNtb2RlbHM=">statsmodels <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGFiZWxhcw==">tabelas <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGFtYW5obyUyMGRvJTIwZWZlaXRv">tamanho do efeito <span class="quarto-category-count">(2)</span></div><div class="category" data-category="dGVuZCVDMyVBQW5jaWE=">tendência <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGU=">teste <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUlMjBhJTJGYg==">teste a/b <span class="quarto-category-count">(2)</span></div><div class="category" data-category="dGVzdGUlMjBhJTJGYiUyRm4=">teste a/b/n <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dmFsb3IlMjBkZSUyMHA=">valor de p <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dmFsb3IlMjBtb25ldCVDMyVBMXJpbw==">valor monetário <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dmFyZWpv">varejo <span class="quarto-category-count">(4)</span></div></div></div>
 <!-- main -->
-<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
+<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content" tabindex="-1">
 
 
 
@@ -221,15 +216,65 @@ window.Quarto = {
 
 <div class="quarto-listing quarto-listing-container-default" id="listing-listing">
 <div class="list quarto-listing-default">
-<div class="quarto-post image-right" data-index="0" data-categories="ci1jb2RlJTJDcHl0aG9uJTJDcyVDMyVBOXJpZXMlMjB0ZW1wb3JhaXMlMkNhcmltYSUyQ3NhcmltYSUyQ3ByZXZpcyVDMyVBM28lMkNmb3JlY2FzdCUyQ3N0YXRzbW9kZWxzJTJDc2F6b25hbGlkYWRlJTJDdGVuZCVDMyVBQW5jaWElMkN2YXJlam8lMkNtYXJrZXRpbmclMjBhbmFseXRpY3MlMkNhbGZhYmV0aXphJUMzJUE3JUMzJUEzbyUyMGRlJTIwZGFkb3MlMkNkYXRhJTIwbGl0ZXJhY3k=" data-listing-date-sort="1797649200000" data-listing-file-modified-sort="1797682995848" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="20" data-listing-word-count-sort="3810">
-<div class="thumbnail"><a href="./posts/series_temporais_arima_previsao_de_vendas/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="0" data-categories="cHl0aG9uJTJDbW9kZWxhZ2VtJTIwZGUlMjB1cGxpZnQlMkNpbmZlciVDMyVBQW5jaWElMjBjYXVzYWwlMkN0ZXN0ZSUyMGElMkZiJTJDc2Npa2l0LWxlYXJuJTJDc2Npa2l0LXVwbGlmdCUyQ21hcmtldGluZyUyMGFuYWx5dGljcyUyQ3ZhcmVqbyUyQ2FsZmFiZXRpemElQzMlQTclQzMlQTNvJTIwZGUlMjBkYWRvcyUyQ2RhdGElMjBsaXRlcmFjeQ==" data-listing-date-sort="1798254000000" data-listing-file-modified-sort="1798054230594" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="27" data-listing-word-count-sort="5396">
+<div class="thumbnail"><a href="./posts/modelagem_uplift_frete_de_natal/index.html" class="no-external-icon">
+
+<img loading="lazy" src="./posts/modelagem_uplift_frete_de_natal/images/the_last_delivery.png" class="thumbnail-image">
+
+</a></div>
+<div class="body">
+<h3 class="no-anchor listing-title">
+<a href="./posts/modelagem_uplift_frete_de_natal/index.html" class="no-external-icon">Quem Merece o Último Frete Expresso do Natal? Modelagem de Uplift no Python</a>
+</h3>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('cHl0aG9u'); return false;">python</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('bW9kZWxhZ2VtJTIwZGUlMjB1cGxpZnQ='); return false;">modelagem de uplift</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('aW5mZXIlQzMlQUFuY2lhJTIwY2F1c2Fs'); return false;">inferência causal</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('dGVzdGUlMjBhJTJGYg=='); return false;">teste a/b</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('c2Npa2l0LWxlYXJu'); return false;">scikit-learn</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('c2Npa2l0LXVwbGlmdA=='); return false;">scikit-uplift</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('bWFya2V0aW5nJTIwYW5hbHl0aWNz'); return false;">marketing analytics</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('dmFyZWpv'); return false;">varejo</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('YWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9z'); return false;">alfabetização de dados</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGxpdGVyYWN5'); return false;">data literacy</div>
+
+</div>
+<div class="listing-description">
+<a href="./posts/modelagem_uplift_frete_de_natal/index.html" class="no-external-icon">
+<p>Prever quem vai comprar não é o mesmo que saber em quem a sua ação faz diferença. Com 20 mil clientes simulados de uma loja de cafés, entenda persuadíveis, certos, perdidos e ‘cães adormecidos’, estime o uplift com T-learner, S-learner e transformação de classe no scikit-learn e avalie com a curva Qini.</p>
+</a>
+</div>
+</div>
+<div class="metadata">
+<a href="./posts/modelagem_uplift_frete_de_natal/index.html" class="no-external-icon">
+<div class="listing-date">
+Dec 26, 2026
+</div>
+<div class="listing-author">
+Jobenil Júnior
+</div>
+</a>
+</div>
+</div>
+<div class="quarto-post image-right" data-index="1" data-categories="ci1jb2RlJTJDcHl0aG9uJTJDcyVDMyVBOXJpZXMlMjB0ZW1wb3JhaXMlMkNhcmltYSUyQ3NhcmltYSUyQ3ByZXZpcyVDMyVBM28lMkNmb3JlY2FzdCUyQ3N0YXRzbW9kZWxzJTJDc2F6b25hbGlkYWRlJTJDdGVuZCVDMyVBQW5jaWElMkN2YXJlam8lMkNtYXJrZXRpbmclMjBhbmFseXRpY3MlMkNhbGZhYmV0aXphJUMzJUE3JUMzJUEzbyUyMGRlJTIwZGFkb3MlMkNkYXRhJTIwbGl0ZXJhY3k=" data-listing-date-sort="1797649200000" data-listing-file-modified-sort="1797682995848" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="20" data-listing-word-count-sort="3810">
+<div class="thumbnail"><a href="./posts/series_temporais_arima_previsao_de_vendas/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/series_temporais_arima_previsao_de_vendas/images/series_temporais_vendas.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/series_temporais_arima_previsao_de_vendas/index.html" class="no-external">Quanto Vou Vender no Natal? Previsão de Vendas com ARIMA no R (e no Python)</a>
+<a href="./posts/series_temporais_arima_previsao_de_vendas/index.html" class="no-external-icon">Quanto Vou Vender no Natal? Previsão de Vendas com ARIMA no R (e no Python)</a>
 </h3>
 <div class="listing-categories">
 
@@ -262,12 +307,14 @@ window.Quarto = {
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGxpdGVyYWN5'); return false;">data literacy</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/series_temporais_arima_previsao_de_vendas/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/series_temporais_arima_previsao_de_vendas/index.html" class="no-external-icon">
 <p>Tendência, sazonalidade e ruído explicados com seis anos de faturamento simulado de uma loja de cafés: decomponha a série, desmonte a sigla ARIMA, enfrente os modelos ingênuos e faça previsões com margem de erro usando o pacote {forecast} e o statsmodels.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/series_temporais_arima_previsao_de_vendas/index.html" class="no-external">
+<a href="./posts/series_temporais_arima_previsao_de_vendas/index.html" class="no-external-icon">
 <div class="listing-date">
 Dec 19, 2026
 </div>
@@ -277,15 +324,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="1" data-categories="ci1jb2RlJTJDcmZtJTJDc2VnbWVudGElQzMlQTclQzMlQTNvJTIwZGUlMjBjbGllbnRlcyUyQ3JlYyVDMyVBQW5jaWElMkNmcmVxdSVDMyVBQW5jaWElMkN2YWxvciUyMG1vbmV0JUMzJUExcmlvJTJDY3JtJTJDdmFyZWpvJTJDbWFya2V0aW5nJTIwYW5hbHl0aWNzJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5" data-listing-date-sort="1797044400000" data-listing-file-modified-sort="1797072259044" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="30" data-listing-word-count-sort="5835">
-<div class="thumbnail"><a href="./posts/analise_rfm_recencia_frequencia_valor/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="2" data-categories="ci1jb2RlJTJDcmZtJTJDc2VnbWVudGElQzMlQTclQzMlQTNvJTIwZGUlMjBjbGllbnRlcyUyQ3JlYyVDMyVBQW5jaWElMkNmcmVxdSVDMyVBQW5jaWElMkN2YWxvciUyMG1vbmV0JUMzJUExcmlvJTJDY3JtJTJDdmFyZWpvJTJDbWFya2V0aW5nJTIwYW5hbHl0aWNzJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5" data-listing-date-sort="1797044400000" data-listing-file-modified-sort="1797072259044" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="30" data-listing-word-count-sort="5835">
+<div class="thumbnail"><a href="./posts/analise_rfm_recencia_frequencia_valor/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/analise_rfm_recencia_frequencia_valor/images/analise_rfm_capa.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/analise_rfm_recencia_frequencia_valor/index.html" class="no-external">Quem São Seus Melhores Clientes? Análise RFM no R em 15 Minutos</a>
+<a href="./posts/analise_rfm_recencia_frequencia_valor/index.html" class="no-external-icon">Quem São Seus Melhores Clientes? Análise RFM no R em 15 Minutos</a>
 </h3>
 <div class="listing-categories">
 
@@ -312,12 +359,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGxpdGVyYWN5'); return false;">data literacy</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/analise_rfm_recencia_frequencia_valor/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/analise_rfm_recencia_frequencia_valor/index.html" class="no-external-icon">
 <p>Recência, Frequência e Valor Monetário explicados com dois anos de pedidos simulados de uma loja de cafés: calcule os escores com o pacote {rfm} 0.5.1, dê nome aos segmentos, descubra onde está o dinheiro e planeje a campanha de Natal.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/analise_rfm_recencia_frequencia_valor/index.html" class="no-external">
+<a href="./posts/analise_rfm_recencia_frequencia_valor/index.html" class="no-external-icon">
 <div class="listing-date">
 Dec 12, 2026
 </div>
@@ -327,15 +376,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="2" data-categories="ci1jb2RlJTJDcmVncmFzJTIwZGUlMjBhc3NvY2lhJUMzJUE3JUMzJUEzbyUyQ2FwcmlvcmklMkNhcnVsZXMlMkNhcnVsZXN2aXolMkNjZXN0YSUyMGRlJTIwY29tcHJhcyUyQ3ZhcmVqbyUyQ21hcmtldGluZyUyMGFuYWx5dGljcyUyQ21hY2hpbmUlMjBsZWFybmluZyUyQ2FsZmFiZXRpemElQzMlQTclQzMlQTNvJTIwZGUlMjBkYWRvcyUyQ2RhdGElMjBsaXRlcmFjeQ==" data-listing-date-sort="1794020400000" data-listing-file-modified-sort="1794055295831" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="24" data-listing-word-count-sort="4693">
-<div class="thumbnail"><a href="./posts/analise_cesta_de_compras_apriori/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="3" data-categories="ci1jb2RlJTJDcmVncmFzJTIwZGUlMjBhc3NvY2lhJUMzJUE3JUMzJUEzbyUyQ2FwcmlvcmklMkNhcnVsZXMlMkNhcnVsZXN2aXolMkNjZXN0YSUyMGRlJTIwY29tcHJhcyUyQ3ZhcmVqbyUyQ21hcmtldGluZyUyMGFuYWx5dGljcyUyQ21hY2hpbmUlMjBsZWFybmluZyUyQ2FsZmFiZXRpemElQzMlQTclQzMlQTNvJTIwZGUlMjBkYWRvcyUyQ2RhdGElMjBsaXRlcmFjeQ==" data-listing-date-sort="1794020400000" data-listing-file-modified-sort="1794055295831" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="24" data-listing-word-count-sort="4693">
+<div class="thumbnail"><a href="./posts/analise_cesta_de_compras_apriori/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/analise_cesta_de_compras_apriori/images/cesta_de_compras.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/analise_cesta_de_compras_apriori/index.html" class="no-external">Quem Leva Pão Também Leva Manteiga? Análise de Cesta de Compras com Apriori no R</a>
+<a href="./posts/analise_cesta_de_compras_apriori/index.html" class="no-external-icon">Quem Leva Pão Também Leva Manteiga? Análise de Cesta de Compras com Apriori no R</a>
 </h3>
 <div class="listing-categories">
 
@@ -362,12 +411,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGxpdGVyYWN5'); return false;">data literacy</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/analise_cesta_de_compras_apriori/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/analise_cesta_de_compras_apriori/index.html" class="no-external-icon">
 <p>Suporte, confiança e lift explicados com 5.000 cupons fiscais simulados: rode o algoritmo Apriori no R com {arules}, separe regras úteis de regras óbvias (ou enganosas) e desenhe o mapa do carrinho com {arulesViz}.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/analise_cesta_de_compras_apriori/index.html" class="no-external">
+<a href="./posts/analise_cesta_de_compras_apriori/index.html" class="no-external-icon">
 <div class="listing-date">
 Nov 7, 2026
 </div>
@@ -377,15 +428,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="3" data-categories="cHl0aG9uJTJDay1tZWFucyUyQ2NsdXN0ZXJpemElQzMlQTclQzMlQTNvJTJDc2VnbWVudGElQzMlQTclQzMlQTNvJTIwZGUlMjBtZXJjYWRvJTJDbWFjaGluZSUyMGxlYXJuaW5nJTJDbWFya2V0aW5nJTIwYW5hbHl0aWNzJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5" data-listing-date-sort="1793415600000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="28" data-listing-word-count-sort="5546">
-<div class="thumbnail"><a href="./posts/kmeans_segmentacao_de_mercado/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="4" data-categories="cHl0aG9uJTJDay1tZWFucyUyQ2NsdXN0ZXJpemElQzMlQTclQzMlQTNvJTJDc2VnbWVudGElQzMlQTclQzMlQTNvJTIwZGUlMjBtZXJjYWRvJTJDbWFjaGluZSUyMGxlYXJuaW5nJTJDbWFya2V0aW5nJTIwYW5hbHl0aWNzJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5" data-listing-date-sort="1793415600000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="28" data-listing-word-count-sort="5546">
+<div class="thumbnail"><a href="./posts/kmeans_segmentacao_de_mercado/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/kmeans_segmentacao_de_mercado/images/capa_kmeans_segmentacao.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/kmeans_segmentacao_de_mercado/index.html" class="no-external">Pare de tratar clientes de forma igual: Passo a passo da Segmentação com K-Means e Python</a>
+<a href="./posts/kmeans_segmentacao_de_mercado/index.html" class="no-external-icon">Pare de tratar clientes de forma igual: Passo a passo da Segmentação com K-Means e Python</a>
 </h3>
 <div class="listing-categories">
 
@@ -406,12 +457,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGxpdGVyYWN5'); return false;">data literacy</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/kmeans_segmentacao_de_mercado/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/kmeans_segmentacao_de_mercado/index.html" class="no-external-icon">
 <p>Mesmo cupom, três reações diferentes. Aprenda passo a passo a segmentar clientes com K-Means em Python e veja como a segmentação muda o ROI das campanhas.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/kmeans_segmentacao_de_mercado/index.html" class="no-external">
+<a href="./posts/kmeans_segmentacao_de_mercado/index.html" class="no-external-icon">
 <div class="listing-date">
 Oct 31, 2026
 </div>
@@ -421,15 +474,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="4" data-categories="ci1jb2RlJTJDcmVncmVzcyVDMyVBM28lMjBsb2clQzMlQURzdGljYSUyQ2NodXJuJTJDZ2xtJTJDbWFya2V0aW5nJTIwYW5hbHl0aWNzJTJDbWFjaGluZSUyMGxlYXJuaW5nJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5JTJDZXN0YXQlQzMlQURzdGljYQ==" data-listing-date-sort="1792206000000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="22" data-listing-word-count-sort="4384">
-<div class="thumbnail"><a href="./posts/regressao_logistica_previsao_de_churn/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="5" data-categories="ci1jb2RlJTJDcmVncmVzcyVDMyVBM28lMjBsb2clQzMlQURzdGljYSUyQ2NodXJuJTJDZ2xtJTJDbWFya2V0aW5nJTIwYW5hbHl0aWNzJTJDbWFjaGluZSUyMGxlYXJuaW5nJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5JTJDZXN0YXQlQzMlQURzdGljYQ==" data-listing-date-sort="1792206000000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="22" data-listing-word-count-sort="4384">
+<div class="thumbnail"><a href="./posts/regressao_logistica_previsao_de_churn/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/regressao_logistica_previsao_de_churn/images/regressao_logistica_churn_alunos.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/regressao_logistica_previsao_de_churn/index.html" class="no-external">Quem Vai Cancelar a Matrícula? Prevendo Churn com Regressão Logística no R</a>
+<a href="./posts/regressao_logistica_previsao_de_churn/index.html" class="no-external-icon">Quem Vai Cancelar a Matrícula? Prevendo Churn com Regressão Logística no R</a>
 </h3>
 <div class="listing-categories">
 
@@ -452,12 +505,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZXN0YXQlQzMlQURzdGljYQ=='); return false;">estatística</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/regressao_logistica_previsao_de_churn/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/regressao_logistica_previsao_de_churn/index.html" class="no-external-icon">
 <p>Quem vai cancelar a matrícula? Construa do zero, em R, um modelo de regressão logística para prever churn e decida pelo custo-benefício quem vale a pena contatar.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/regressao_logistica_previsao_de_churn/index.html" class="no-external">
+<a href="./posts/regressao_logistica_previsao_de_churn/index.html" class="no-external-icon">
 <div class="listing-date">
 Oct 17, 2026
 </div>
@@ -467,15 +522,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="5" data-categories="ci1jb2RlJTJDdGFtYW5obyUyMGRvJTIwZWZlaXRvJTJDYW5vdmElMkNldGEtcXVhZHJhZG8lMkNtYXJrZXRpbmclMjBhbmFseXRpY3MlMkNhbGZhYmV0aXphJUMzJUE3JUMzJUEzbyUyMGRlJTIwZGFkb3MlMkNkYXRhJTIwbGl0ZXJhY3klMkNlc3RhdCVDMyVBRHN0aWNh" data-listing-date-sort="1791601200000" data-listing-file-modified-sort="1793459445608" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="26" data-listing-word-count-sort="5002">
-<div class="thumbnail"><a href="./posts/tamanho_do_efeito_na_anova_eta_omega/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="6" data-categories="ci1jb2RlJTJDdGFtYW5obyUyMGRvJTIwZWZlaXRvJTJDYW5vdmElMkNldGEtcXVhZHJhZG8lMkNtYXJrZXRpbmclMjBhbmFseXRpY3MlMkNhbGZhYmV0aXphJUMzJUE3JUMzJUEzbyUyMGRlJTIwZGFkb3MlMkNkYXRhJTIwbGl0ZXJhY3klMkNlc3RhdCVDMyVBRHN0aWNh" data-listing-date-sort="1791601200000" data-listing-file-modified-sort="1793459445608" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="26" data-listing-word-count-sort="5002">
+<div class="thumbnail"><a href="./posts/tamanho_do_efeito_na_anova_eta_omega/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/tamanho_do_efeito_na_anova_eta_omega/images/tamanho_do_efeito_na_ANOVA.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/tamanho_do_efeito_na_anova_eta_omega/index.html" class="no-external">Eta, Ômega ou Épsilon? O Tamanho do Efeito Que Sua ANOVA Está Escondendo</a>
+<a href="./posts/tamanho_do_efeito_na_anova_eta_omega/index.html" class="no-external-icon">Eta, Ômega ou Épsilon? O Tamanho do Efeito Que Sua ANOVA Está Escondendo</a>
 </h3>
 <div class="listing-categories">
 
@@ -496,12 +551,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZXN0YXQlQzMlQURzdGljYQ=='); return false;">estatística</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/tamanho_do_efeito_na_anova_eta_omega/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/tamanho_do_efeito_na_anova_eta_omega/index.html" class="no-external-icon">
 <p>Eta, eta parcial, ômega ou épsilon? Entenda o que cada medida de tamanho do efeito da ANOVA diz, qual delas reportar e como calculá-las no R.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/tamanho_do_efeito_na_anova_eta_omega/index.html" class="no-external">
+<a href="./posts/tamanho_do_efeito_na_anova_eta_omega/index.html" class="no-external-icon">
 <div class="listing-date">
 Oct 10, 2026
 </div>
@@ -511,15 +568,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="6" data-categories="ci1jb2RlJTJDdGVzdGUlMjBhJTJGYiUyQ3RhbWFuaG8lMjBkbyUyMGVmZWl0byUyQ3ZhbG9yJTIwZGUlMjBwJTJDbWFya2V0aW5nJTIwYW5hbHl0aWNzJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5JTJDZXN0YXQlQzMlQURzdGljYQ==" data-listing-date-sort="1790996400000" data-listing-file-modified-sort="1793459445608" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="15" data-listing-word-count-sort="2871">
-<div class="thumbnail"><a href="./posts/teste_ab_significancia_e_tamanho_do_efeito/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="7" data-categories="ci1jb2RlJTJDdGVzdGUlMjBhJTJGYiUyQ3RhbWFuaG8lMjBkbyUyMGVmZWl0byUyQ3ZhbG9yJTIwZGUlMjBwJTJDbWFya2V0aW5nJTIwYW5hbHl0aWNzJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5JTJDZXN0YXQlQzMlQURzdGljYQ==" data-listing-date-sort="1790996400000" data-listing-file-modified-sort="1793459445608" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="15" data-listing-word-count-sort="2871">
+<div class="thumbnail"><a href="./posts/teste_ab_significancia_e_tamanho_do_efeito/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/teste_ab_significancia_e_tamanho_do_efeito/images/tamanho_de_efeito.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/teste_ab_significancia_e_tamanho_do_efeito/index.html" class="no-external">Deu p &lt; 0,05 no Teste A/B. E Agora, Vale a Pena Mudar o Site?</a>
+<a href="./posts/teste_ab_significancia_e_tamanho_do_efeito/index.html" class="no-external-icon">Deu p &lt; 0,05 no Teste A/B. E Agora, Vale a Pena Mudar o Site?</a>
 </h3>
 <div class="listing-categories">
 
@@ -540,12 +597,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZXN0YXQlQzMlQURzdGljYQ=='); return false;">estatística</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/teste_ab_significancia_e_tamanho_do_efeito/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/teste_ab_significancia_e_tamanho_do_efeito/index.html" class="no-external-icon">
 <p>Deu p &lt; 0,05 no teste A/B. E agora? Entenda a diferença entre significância estatística e prática e por que o tamanho do efeito decide se a mudança vale a pena.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/teste_ab_significancia_e_tamanho_do_efeito/index.html" class="no-external">
+<a href="./posts/teste_ab_significancia_e_tamanho_do_efeito/index.html" class="no-external-icon">
 <div class="listing-date">
 Oct 3, 2026
 </div>
@@ -555,15 +614,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="7" data-categories="cHl0aG9uJTJDZXF1YSVDMyVBNyVDMyVCNWVzJTIwZGlmZXJlbmNpYWlzJTJDZGluJUMzJUEybWljYSUyMG4lQzMlQTNvLWxpbmVhciUyQ21hcmtldGluZyUyMGFuYWx5dGljcyUyQ2FsZmFiZXRpemElQzMlQTclQzMlQTNvJTIwZGUlMjBkYWRvcyUyQ2RhdGElMjBsaXRlcmFjeQ==" data-listing-date-sort="1790391600000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="16" data-listing-word-count-sort="3158">
-<div class="thumbnail"><a href="./posts/equacao_diferencial_duffing_fidelidade_de_marca/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="8" data-categories="cHl0aG9uJTJDZXF1YSVDMyVBNyVDMyVCNWVzJTIwZGlmZXJlbmNpYWlzJTJDZGluJUMzJUEybWljYSUyMG4lQzMlQTNvLWxpbmVhciUyQ21hcmtldGluZyUyMGFuYWx5dGljcyUyQ2FsZmFiZXRpemElQzMlQTclQzMlQTNvJTIwZGUlMjBkYWRvcyUyQ2RhdGElMjBsaXRlcmFjeQ==" data-listing-date-sort="1790391600000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="16" data-listing-word-count-sort="3158">
+<div class="thumbnail"><a href="./posts/equacao_diferencial_duffing_fidelidade_de_marca/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/equacao_diferencial_duffing_fidelidade_de_marca/images/capa_guerra_de_marcas.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/equacao_diferencial_duffing_fidelidade_de_marca/index.html" class="no-external">A Física da Fidelidade: O Que a Equação de Duffing Ensina Sobre Guerra de Marcas</a>
+<a href="./posts/equacao_diferencial_duffing_fidelidade_de_marca/index.html" class="no-external-icon">A Física da Fidelidade: O Que a Equação de Duffing Ensina Sobre Guerra de Marcas</a>
 </h3>
 <div class="listing-categories">
 
@@ -580,12 +639,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGxpdGVyYWN5'); return false;">data literacy</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/equacao_diferencial_duffing_fidelidade_de_marca/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/equacao_diferencial_duffing_fidelidade_de_marca/index.html" class="no-external-icon">
 <p>Por que clientes fiéis trocam de marca de repente, e às vezes voltam? A equação de Duffing, da física não linear, ajuda a entender a guerra de marcas.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/equacao_diferencial_duffing_fidelidade_de_marca/index.html" class="no-external">
+<a href="./posts/equacao_diferencial_duffing_fidelidade_de_marca/index.html" class="no-external-icon">
 <div class="listing-date">
 Sep 26, 2026
 </div>
@@ -595,15 +656,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="8" data-categories="cHl0aG9uJTJDc2ltdWxhJUMzJUE3JUMzJUEzbyUyMGRlJTIwbW9udGUlMjBjYXJsbyUyQ21hcmtldGluZyUyMGFuYWx5dGljcyUyQ3ByaWNpbmclMkNlbGFzdGljaWRhZGUlMjBkZSUyMHByZSVDMyVBN28lMkNhbGZhYmV0aXphJUMzJUE3JUMzJUEzbyUyMGRlJTIwZGFkb3MlMkNkYXRhJTIwbGl0ZXJhY3k=" data-listing-date-sort="1789873200000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="8" data-listing-word-count-sort="1490">
-<div class="thumbnail"><a href="./posts/simulacao_monte_carlo_elasticidade_preco/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="9" data-categories="cHl0aG9uJTJDc2ltdWxhJUMzJUE3JUMzJUEzbyUyMGRlJTIwbW9udGUlMjBjYXJsbyUyQ21hcmtldGluZyUyMGFuYWx5dGljcyUyQ3ByaWNpbmclMkNlbGFzdGljaWRhZGUlMjBkZSUyMHByZSVDMyVBN28lMkNhbGZhYmV0aXphJUMzJUE3JUMzJUEzbyUyMGRlJTIwZGFkb3MlMkNkYXRhJTIwbGl0ZXJhY3k=" data-listing-date-sort="1789873200000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="8" data-listing-word-count-sort="1490">
+<div class="thumbnail"><a href="./posts/simulacao_monte_carlo_elasticidade_preco/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/simulacao_monte_carlo_elasticidade_preco/images/hpd_monte_carlo.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/simulacao_monte_carlo_elasticidade_preco/index.html" class="no-external">Vale a Pena Subir o Preço? A Simulação de Monte Carlo Aplicada Sobre a Elasticidade</a>
+<a href="./posts/simulacao_monte_carlo_elasticidade_preco/index.html" class="no-external-icon">Vale a Pena Subir o Preço? A Simulação de Monte Carlo Aplicada Sobre a Elasticidade</a>
 </h3>
 <div class="listing-categories">
 
@@ -622,12 +683,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGxpdGVyYWN5'); return false;">data literacy</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/simulacao_monte_carlo_elasticidade_preco/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/simulacao_monte_carlo_elasticidade_preco/index.html" class="no-external-icon">
 <p>Subir o preço em 20% vale a pena? Ninguém conhece a elasticidade exata do próprio produto: veja como a Simulação de Monte Carlo transforma essa incerteza em decisão.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/simulacao_monte_carlo_elasticidade_preco/index.html" class="no-external">
+<a href="./posts/simulacao_monte_carlo_elasticidade_preco/index.html" class="no-external-icon">
 <div class="listing-date">
 Sep 20, 2026
 </div>
@@ -637,15 +700,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="9" data-categories="cHl0aG9uJTJDc2ltdWxhJUMzJUE3JUMzJUEzbyUyMGRlJTIwbW9udGUlMjBjYXJsbyUyQ21hcmtldGluZyUyMGFuYWx5dGljcyUyQ20lQzMlQURkaWElMjBwYWdhJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5" data-listing-date-sort="1789182000000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1170">
-<div class="thumbnail"><a href="./posts/simulacao_monte_carlo_roi_campanhas/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="10" data-categories="cHl0aG9uJTJDc2ltdWxhJUMzJUE3JUMzJUEzbyUyMGRlJTIwbW9udGUlMjBjYXJsbyUyQ21hcmtldGluZyUyMGFuYWx5dGljcyUyQ20lQzMlQURkaWElMjBwYWdhJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5" data-listing-date-sort="1789182000000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1170">
+<div class="thumbnail"><a href="./posts/simulacao_monte_carlo_roi_campanhas/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/simulacao_monte_carlo_roi_campanhas/images/monte_carlo_roi.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/simulacao_monte_carlo_roi_campanhas/index.html" class="no-external">Sua Campanha de Ads Vai Dar Lucro? Qual a relação com Simulação de Monte Carlo</a>
+<a href="./posts/simulacao_monte_carlo_roi_campanhas/index.html" class="no-external-icon">Sua Campanha de Ads Vai Dar Lucro? Qual a relação com Simulação de Monte Carlo</a>
 </h3>
 <div class="listing-categories">
 
@@ -662,12 +725,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGxpdGVyYWN5'); return false;">data literacy</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/simulacao_monte_carlo_roi_campanhas/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/simulacao_monte_carlo_roi_campanhas/index.html" class="no-external-icon">
 <p>Sua campanha de anúncios vai dar lucro? Em vez de um número único de planilha, use a Simulação de Monte Carlo para enxergar o risco de prejuízo da campanha.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/simulacao_monte_carlo_roi_campanhas/index.html" class="no-external">
+<a href="./posts/simulacao_monte_carlo_roi_campanhas/index.html" class="no-external-icon">
 <div class="listing-date">
 Sep 12, 2026
 </div>
@@ -677,15 +742,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="10" data-categories="cHl0aG9uJTJDcGNhJTJDYW4lQzMlQTFsaXNlJTIwbXVsdGl2YXJpYWRhJTJDcHNpY29tZXRyaWElMkNtYXJrZXRpbmclMjBhbmFseXRpY3MlMkNhbGZhYmV0aXphJUMzJUE3JUMzJUEzbyUyMGRlJTIwZGFkb3MlMkNkYXRhJTIwbGl0ZXJhY3k=" data-listing-date-sort="1788577200000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="10" data-listing-word-count-sort="1925">
-<div class="thumbnail"><a href="./posts/reducao_dimensionalidade_pca_consumo_beleza/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="11" data-categories="cHl0aG9uJTJDcGNhJTJDYW4lQzMlQTFsaXNlJTIwbXVsdGl2YXJpYWRhJTJDcHNpY29tZXRyaWElMkNtYXJrZXRpbmclMjBhbmFseXRpY3MlMkNhbGZhYmV0aXphJUMzJUE3JUMzJUEzbyUyMGRlJTIwZGFkb3MlMkNkYXRhJTIwbGl0ZXJhY3k=" data-listing-date-sort="1788577200000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="10" data-listing-word-count-sort="1925">
+<div class="thumbnail"><a href="./posts/reducao_dimensionalidade_pca_consumo_beleza/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/reducao_dimensionalidade_pca_consumo_beleza/images/capa_consumidoras_perfumaria.jpg" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/reducao_dimensionalidade_pca_consumo_beleza/index.html" class="no-external">O que realmente faz ela comprar? O PCA Revela!</a>
+<a href="./posts/reducao_dimensionalidade_pca_consumo_beleza/index.html" class="no-external-icon">O que realmente faz ela comprar? O PCA Revela!</a>
 </h3>
 <div class="listing-categories">
 
@@ -704,12 +769,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGxpdGVyYWN5'); return false;">data literacy</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/reducao_dimensionalidade_pca_consumo_beleza/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/reducao_dimensionalidade_pca_consumo_beleza/index.html" class="no-external-icon">
 <p>Pesquisa longa, insight curto? Veja como o PCA, em Python, transforma dezenas de perguntas correlacionadas em poucos índices que revelam o que faz a consumidora comprar.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/reducao_dimensionalidade_pca_consumo_beleza/index.html" class="no-external">
+<a href="./posts/reducao_dimensionalidade_pca_consumo_beleza/index.html" class="no-external-icon">
 <div class="listing-date">
 Sep 5, 2026
 </div>
@@ -719,15 +786,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="11" data-categories="ci1jb2RlJTJDZ3RzdW1tYXJ5JTJDdGFiZWxhcyUyQ3B1YmxpY2ElQzMlQTclQzMlQTNvJTIwY2llbnQlQzMlQURmaWNhJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5" data-listing-date-sort="1787454000000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1214">
-<div class="thumbnail"><a href="./posts/tabelas_de_resumo_academicas_com_gtsummary/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="12" data-categories="ci1jb2RlJTJDZ3RzdW1tYXJ5JTJDdGFiZWxhcyUyQ3B1YmxpY2ElQzMlQTclQzMlQTNvJTIwY2llbnQlQzMlQURmaWNhJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5" data-listing-date-sort="1787454000000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1214">
+<div class="thumbnail"><a href="./posts/tabelas_de_resumo_academicas_com_gtsummary/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/tabelas_de_resumo_academicas_com_gtsummary/images/tabela_gtsummary_destaque.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/tabelas_de_resumo_academicas_com_gtsummary/index.html" class="no-external">Chega de Formatar Tabela no Word: Automatizando Resultados com gtsummary</a>
+<a href="./posts/tabelas_de_resumo_academicas_com_gtsummary/index.html" class="no-external-icon">Chega de Formatar Tabela no Word: Automatizando Resultados com gtsummary</a>
 </h3>
 <div class="listing-categories">
 
@@ -744,12 +811,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGxpdGVyYWN5'); return false;">data literacy</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/tabelas_de_resumo_academicas_com_gtsummary/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/tabelas_de_resumo_academicas_com_gtsummary/index.html" class="no-external-icon">
 <p>Chega de copiar o summary() do R para o Word. Veja como o pacote gtsummary gera tabelas de resumo e de regressão prontas para artigos acadêmicos.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/tabelas_de_resumo_academicas_com_gtsummary/index.html" class="no-external">
+<a href="./posts/tabelas_de_resumo_academicas_com_gtsummary/index.html" class="no-external-icon">
 <div class="listing-date">
 Aug 23, 2026
 </div>
@@ -759,15 +828,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="12" data-categories="cHl0aG9uJTJDYW5vdmElMkN0ZXN0ZSUyMGElMkZiJTJGbiUyQ2FsZmFiZXRpemElQzMlQTclQzMlQTNvJTIwZGUlMjBkYWRvcyUyQ2RhdGElMjBsaXRlcmFjeSUyQ2VzdGF0JUMzJUFEc3RpY2E=" data-listing-date-sort="1786158000000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="8" data-listing-word-count-sort="1558">
-<div class="thumbnail"><a href="./posts/anova_na_pratica_campanhas_marketing/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="13" data-categories="cHl0aG9uJTJDYW5vdmElMkN0ZXN0ZSUyMGElMkZiJTJGbiUyQ2FsZmFiZXRpemElQzMlQTclQzMlQTNvJTIwZGUlMjBkYWRvcyUyQ2RhdGElMjBsaXRlcmFjeSUyQ2VzdGF0JUMzJUFEc3RpY2E=" data-listing-date-sort="1786158000000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="8" data-listing-word-count-sort="1558">
+<div class="thumbnail"><a href="./posts/anova_na_pratica_campanhas_marketing/index.html" class="no-external-icon">
 
 <p class="card-img-top"><img loading='lazy' src="posts\anova_na_pratica_campanhas_marketing\index_files\figure-html\cell-3-output-1.png"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/anova_na_pratica_campanhas_marketing/index.html" class="no-external">Como Comparar 3 Campanhas de Marketing sem Cair na Armadilha dos Testes t</a>
+<a href="./posts/anova_na_pratica_campanhas_marketing/index.html" class="no-external-icon">Como Comparar 3 Campanhas de Marketing sem Cair na Armadilha dos Testes t</a>
 </h3>
 <div class="listing-categories">
 
@@ -784,12 +853,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZXN0YXQlQzMlQURzdGljYQ=='); return false;">estatística</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/anova_na_pratica_campanhas_marketing/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/anova_na_pratica_campanhas_marketing/index.html" class="no-external-icon">
 <p>Três campanhas de marketing: qual vende mais? Veja por que empilhar testes t é uma armadilha e como a ANOVA compara várias médias de uma só vez.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/anova_na_pratica_campanhas_marketing/index.html" class="no-external">
+<a href="./posts/anova_na_pratica_campanhas_marketing/index.html" class="no-external-icon">
 <div class="listing-date">
 Aug 8, 2026
 </div>
@@ -799,15 +870,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="13" data-categories="ci1jb2RlJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5JTJDcmVncmVzcyVDMyVBM28lMjBsb2clQzMlQURzdGljYSUyMG11bHRpbm9taWFsJTJDbm5ldCUyQ2d0c3VtbWFyeSUyQ2VzdGF0JUMzJUFEc3RpY2E=" data-listing-date-sort="1785207600000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2021">
-<div class="thumbnail"><a href="./posts/o_que_e_regressao_logistica_multinomial/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="14" data-categories="ci1jb2RlJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5JTJDcmVncmVzcyVDMyVBM28lMjBsb2clQzMlQURzdGljYSUyMG11bHRpbm9taWFsJTJDbm5ldCUyQ2d0c3VtbWFyeSUyQ2VzdGF0JUMzJUFEc3RpY2E=" data-listing-date-sort="1785207600000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2021">
+<div class="thumbnail"><a href="./posts/o_que_e_regressao_logistica_multinomial/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/o_que_e_regressao_logistica_multinomial/images/capa_carrinho_iogurte.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/o_que_e_regressao_logistica_multinomial/index.html" class="no-external">O que a escolha de seu iogurte tem a ver com Regressão Logística Multinomial?</a>
+<a href="./posts/o_que_e_regressao_logistica_multinomial/index.html" class="no-external-icon">O que a escolha de seu iogurte tem a ver com Regressão Logística Multinomial?</a>
 </h3>
 <div class="listing-categories">
 
@@ -826,12 +897,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZXN0YXQlQzMlQURzdGljYQ=='); return false;">estatística</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/o_que_e_regressao_logistica_multinomial/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/o_que_e_regressao_logistica_multinomial/index.html" class="no-external-icon">
 <p>Natural, grego ou zero? Entenda como a Regressão Logística Multinomial estima a probabilidade de cada escolha entre três ou mais opções, com simulação em R.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/o_que_e_regressao_logistica_multinomial/index.html" class="no-external">
+<a href="./posts/o_que_e_regressao_logistica_multinomial/index.html" class="no-external-icon">
 <div class="listing-date">
 Jul 28, 2026
 </div>
@@ -841,15 +914,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="14" data-categories="ci1jb2RlJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5JTJDZXNjYWxhJTIwbGlrZXJ0JTJDZ3RzdW1tYXJ5JTJDZ2dwbG90MiUyQ2VzdGF0JUMzJUFEc3RpY2E=" data-listing-date-sort="1784602800000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="8" data-listing-word-count-sort="1468">
-<div class="thumbnail"><a href="./posts/como_medir_opinioes_escala_likert/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="15" data-categories="ci1jb2RlJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5JTJDZXNjYWxhJTIwbGlrZXJ0JTJDZ3RzdW1tYXJ5JTJDZ2dwbG90MiUyQ2VzdGF0JUMzJUFEc3RpY2E=" data-listing-date-sort="1784602800000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="8" data-listing-word-count-sort="1468">
+<div class="thumbnail"><a href="./posts/como_medir_opinioes_escala_likert/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/como_medir_opinioes_escala_likert/images/escala_likert_capa.png" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/como_medir_opinioes_escala_likert/index.html" class="no-external">Entendendo e Analisando a Escala Likert no R com {gtsummary} e {ggplot2}</a>
+<a href="./posts/como_medir_opinioes_escala_likert/index.html" class="no-external-icon">Entendendo e Analisando a Escala Likert no R com {gtsummary} e {ggplot2}</a>
 </h3>
 <div class="listing-categories">
 
@@ -868,12 +941,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZXN0YXQlQzMlQURzdGljYQ=='); return false;">estatística</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/como_medir_opinioes_escala_likert/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/como_medir_opinioes_escala_likert/index.html" class="no-external-icon">
 <p>Como transformar opiniões em dados? Conheça a história e a lógica da Escala Likert e aprenda a tabular e visualizar respostas no R com {gtsummary} e {ggplot2}.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/como_medir_opinioes_escala_likert/index.html" class="no-external">
+<a href="./posts/como_medir_opinioes_escala_likert/index.html" class="no-external-icon">
 <div class="listing-date">
 Jul 21, 2026
 </div>
@@ -883,15 +958,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="15" data-categories="ci1jb2RlJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5JTJDdGVzdGUlMkNlc3RhdCVDMyVBRHN0aWNh" data-listing-date-sort="1760065200000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="849">
-<div class="thumbnail"><a href="./posts/para_que_serve_o_teste_de_hausman_mcfadden/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="16" data-categories="ci1jb2RlJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5JTJDdGVzdGUlMkNlc3RhdCVDMyVBRHN0aWNh" data-listing-date-sort="1760065200000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="849">
+<div class="thumbnail"><a href="./posts/para_que_serve_o_teste_de_hausman_mcfadden/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/para_que_serve_o_teste_de_hausman_mcfadden/images/generatedImage3.jpg" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/para_que_serve_o_teste_de_hausman_mcfadden/index.html" class="no-external">Para que serve o Teste de Hausman-McFadden?</a>
+<a href="./posts/para_que_serve_o_teste_de_hausman_mcfadden/index.html" class="no-external-icon">Para que serve o Teste de Hausman-McFadden?</a>
 </h3>
 <div class="listing-categories">
 
@@ -906,12 +981,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZXN0YXQlQzMlQURzdGljYQ=='); return false;">estatística</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/para_que_serve_o_teste_de_hausman_mcfadden/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/para_que_serve_o_teste_de_hausman_mcfadden/index.html" class="no-external-icon">
 <p>Uma explicação ‘como para um bebê’ do teste de Hausman-McFadden: o que é a hipótese IIA do logit multinomial e como testar se ela vale nos seus dados.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/para_que_serve_o_teste_de_hausman_mcfadden/index.html" class="no-external">
+<a href="./posts/para_que_serve_o_teste_de_hausman_mcfadden/index.html" class="no-external-icon">
 <div class="listing-date">
 Oct 10, 2025
 </div>
@@ -921,15 +998,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="16" data-categories="aW50ZWxpZ2VuY2lhJTIwYXJ0aWZpY2lhbCUyQ2FnZW50ZXMlMjBpbnRlbGlnZW50ZXMlMkNhbGZhYmV0aXphJUMzJUE3JUMzJUEzbyUyMGRlJTIwZGFkb3MlMkNkYXRhJTIwbGl0ZXJhY3k=" data-listing-date-sort="1748660400000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="770">
-<div class="thumbnail"><a href="./posts/agente_de_ia_o_que_faz/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="17" data-categories="aW50ZWxpZ2VuY2lhJTIwYXJ0aWZpY2lhbCUyQ2FnZW50ZXMlMjBpbnRlbGlnZW50ZXMlMkNhbGZhYmV0aXphJUMzJUE3JUMzJUEzbyUyMGRlJTIwZGFkb3MlMkNkYXRhJTIwbGl0ZXJhY3k=" data-listing-date-sort="1748660400000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="770">
+<div class="thumbnail"><a href="./posts/agente_de_ia_o_que_faz/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/agente_de_ia_o_que_faz/images/andrewng_langchain.jpg" class="thumbnail-image">
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/agente_de_ia_o_que_faz/index.html" class="no-external">Agente de IA: O Que Faz? Como Usa? Andrew Ng Explica (e a resposta envolve ‘Falar a Língua’ dos Dados!)</a>
+<a href="./posts/agente_de_ia_o_que_faz/index.html" class="no-external-icon">Agente de IA: O Que Faz? Como Usa? Andrew Ng Explica (e a resposta envolve ‘Falar a Língua’ dos Dados!)</a>
 </h3>
 <div class="listing-categories">
 
@@ -942,12 +1019,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGxpdGVyYWN5'); return false;">data literacy</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/agente_de_ia_o_que_faz/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/agente_de_ia_o_que_faz/index.html" class="no-external-icon">
 <p>Andrew Ng e Harrison Chase explicam o que é um agente de IA, e por que saber ‘falar a língua’ dos dados é a habilidade central da alfabetização de dados na era da IA.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/agente_de_ia_o_que_faz/index.html" class="no-external">
+<a href="./posts/agente_de_ia_o_que_faz/index.html" class="no-external-icon">
 <div class="listing-date">
 May 31, 2025
 </div>
@@ -957,15 +1036,15 @@ Jobenil Júnior
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="17" data-categories="ci1jb2RlJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5" data-listing-date-sort="1747710000000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="797">
-<div class="thumbnail"><a href="./posts/afinal_como_se_calcula_os_quartis/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="18" data-categories="ci1jb2RlJTJDYWxmYWJldGl6YSVDMyVBNyVDMyVBM28lMjBkZSUyMGRhZG9zJTJDZGF0YSUyMGxpdGVyYWN5" data-listing-date-sort="1747710000000" data-listing-file-modified-sort="1793459445595" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="797">
+<div class="thumbnail"><a href="./posts/afinal_como_se_calcula_os_quartis/index.html" class="no-external-icon">
 
 <p class="card-img-top"><img loading='lazy' src="posts\afinal_como_se_calcula_os_quartis\index_files\figure-html\unnamed-chunk-1-1.png"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/afinal_como_se_calcula_os_quartis/index.html" class="no-external">Afinal, como se calcula os quartis?</a>
+<a href="./posts/afinal_como_se_calcula_os_quartis/index.html" class="no-external-icon">Afinal, como se calcula os quartis?</a>
 </h3>
 <div class="listing-categories">
 
@@ -976,12 +1055,14 @@ Jobenil Júnior
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMGxpdGVyYWN5'); return false;">data literacy</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/afinal_como_se_calcula_os_quartis/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/afinal_como_se_calcula_os_quartis/index.html" class="no-external-icon">
 <p>Você sabia que o R tem nove formas diferentes de calcular quartis? Entenda por que os resultados mudam e veja as diferenças na prática com a função quantile().</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/afinal_como_se_calcula_os_quartis/index.html" class="no-external">
+<a href="./posts/afinal_como_se_calcula_os_quartis/index.html" class="no-external-icon">
 <div class="listing-date">
 May 20, 2025
 </div>
@@ -1072,7 +1153,8 @@ Jobenil Júnior
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1081,8 +1163,69 @@ Jobenil Júnior
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1096,6 +1239,7 @@ Jobenil Júnior
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1258,44 +1402,54 @@ Jobenil Júnior
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1393,6 +1547,9 @@ Jobenil Júnior
       }
     }
   });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 
